@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Per Te ❤️ - Sorpresa Interattiva</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        rose: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                            800: '#9f1239',
+                            900: '#881337',
+                        }
+                    },
+                    animation: {
+                        'heartbeat': 'heartbeat 1.6s ease-in-out infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'fade-in': 'fadeIn 0.6s ease-out forwards',
+                    },
+                    keyframes: {
+                        heartbeat: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '14%': { transform: 'scale(1.14)' },
+                            '28%': { transform: 'scale(1)' },
+                            '42%': { transform: 'scale(1.14)' },
+                            '70%': { transform: 'scale(1)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(12px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Stili personalizzati per animazioni 3D (Memory) e transizioni */
+        html, body {
+            max-width: 100vw;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* Effetto ombra morbida per le card */
+        .soft-card {
+            box-shadow: 0 10px 30px -5px rgba(225, 29, 72, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .soft-card:hover {
+            box-shadow: 0 20px 35px -5px rgba(225, 29, 72, 0.16), 0 8px 16px -4px rgba(0, 0, 0, 0.05);
+            transform: translateY(-4px);
+        }
+
+        .soft-card:active {
+            transform: scale(0.98);
+        }
+
+        /* Canvas coriandoli sopra tutto ma non cliccabile */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 font-sans min-h-screen flex flex-col selection:bg-rose-200 selection:text-rose-900">
+
+    <section id="password-screen" class="fixed inset-0 z-[200] bg-gradient-to-b from-white via-rose-50 to-rose-100 flex items-center justify-center p-5">
+        <form id="password-form" class="w-full max-w-sm rounded-3xl border border-rose-100 bg-white p-7 text-center shadow-xl">
+            <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 text-rose-600" aria-hidden="true">
+                <svg class="h-7 w-7" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+            <h1 class="font-serif text-2xl font-bold text-slate-800">Una sorpresa per te</h1>
+            <p class="mt-2 text-sm text-slate-500">Inserisci la password per entrare</p>
+            <label for="site-password" class="sr-only">Password</label>
+            <input id="site-password" type="password" autocomplete="current-password" required class="mt-5 w-full rounded-2xl border border-rose-200 px-4 py-3 text-center text-base text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-300" placeholder="Password">
+            <button type="submit" class="mt-3 w-full rounded-2xl bg-rose-600 py-3 font-semibold text-white transition-colors hover:bg-rose-700">Entra ❤️</button>
+            <p id="password-error" class="mt-3 min-h-5 text-sm text-rose-600" role="status" aria-live="polite"></p>
+        </form>
+    </section>
+
+    <!-- Canvas per coriandoli celebrativi -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- =====================================================================
+         1. SCHERMATA INIZIALE (SPLASH SCREEN) - SFONDO BIANCO + CUORE ROSSO
+         ===================================================================== -->
+    <section id="splash-screen" class="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center transition-opacity duration-700">
+        <button id="start-heart-btn" aria-label="Entra" class="group relative flex flex-col items-center justify-center p-8 rounded-full focus:outline-none cursor-pointer">
+            <!-- Alone luminoso al passaggio del mouse -->
+            <div class="absolute inset-0 bg-rose-100 rounded-full scale-75 opacity-0 group-hover:opacity-60 group-hover:scale-110 transition-all duration-500 blur-xl"></div>
+            
+            <!-- Grande Cuore Rosso Pulsante -->
+            <svg class="w-32 h-32 sm:w-40 sm:h-40 text-rose-600 drop-shadow-[0_12px_24px_rgba(225,29,72,0.35)] animate-heartbeat group-hover:text-rose-500 transition-colors duration-300 relative z-10" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+            </svg>
+
+            <span class="mt-6 text-xs sm:text-sm font-medium tracking-[0.25em] uppercase text-slate-400 group-hover:text-rose-500 transition-colors duration-300 relative z-10">
+                Tocca il cuore
+            </span>
+        </button>
+    </section>
+
+    <!-- =====================================================================
+         CONTENITORE PRINCIPALE (VISIBILE DOPO IL CLICK SUL CUORE)
+         ===================================================================== -->
+    <main id="app-container" class="hidden flex-1 w-full min-h-[100dvh] bg-gradient-to-b from-white via-rose-50/40 to-rose-100/40 flex flex-col justify-between px-3.5 py-6 sm:px-6 sm:py-8 lg:px-8">
+
+        <!-- *****************************************************************
+             2. SCHERMATA PRINCIPALE (DASHBOARD CON 3 QUADRATI + TIMER)
+             ***************************************************************** -->
+        <div id="dashboard-view" class="max-w-4xl w-full mx-auto my-auto flex flex-col items-center animate-fade-in">
+            
+            <!-- Intestazione delicata -->
+            <header class="text-center mb-6 sm:mb-12">
+                <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-rose-100 text-rose-600 mb-2.5 sm:mb-3">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+                <h1 class="font-serif text-2xl sm:text-4xl font-bold text-slate-800 tracking-tight">
+                    Il Nostro Spazio
+                </h1>
+                <p class="text-xs sm:text-base text-slate-500 mt-1 sm:mt-1.5">
+                    Scegli uno dei riquadri qui sotto per iniziare
+                </p>
+            </header>
+
+            <!-- I TRE QUADRATI STONDATI CLICCABILI -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 w-full max-w-[300px] sm:max-w-3xl">
+                
+                <!-- PRIMO RIQUADRO: REGALI (CON ILLUSTRAZIONE PACCHI REGALO) -->
+                <button id="card-gifts" class="soft-card group relative bg-white border border-rose-100 rounded-3xl p-5 sm:p-7 aspect-square flex flex-col items-center justify-between text-center cursor-pointer overflow-hidden focus:outline-none focus:ring-2 focus:ring-rose-400">
+                    <!-- Badge stato completamento -->
+                    <div id="gifts-progress-badge" class="self-end px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-100">
+                        0 / 3 sbloccati
+                    </div>
+
+                    <!-- Illustrazione SVG dettagliata di pacchi regalo festivi -->
+                    <div class="my-auto transform group-hover:scale-105 transition-transform duration-300">
+                        <svg class="w-24 h-24 sm:w-32 sm:h-32" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Ombra base -->
+                            <ellipse cx="70" cy="122" rx="48" ry="7" fill="#FFE4E6"/>
+                            
+                            <!-- Pacco Regalo Dietro Sinistra (Rosa tenue) -->
+                            <g transform="rotate(-8 42 85)">
+                                <rect x="20" y="62" width="44" height="46" rx="6" fill="#FDA4AF"/>
+                                <rect x="17" y="55" width="50" height="11" rx="4" fill="#FB7185"/>
+                                <rect x="38" y="55" width="8" height="53" fill="#FFF1F2"/>
+                                <path d="M42 55C36 47 28 49 31 55H42Z" fill="#FFF1F2"/>
+                                <path d="M42 55C48 47 56 49 53 55H42Z" fill="#FFF1F2"/>
+                            </g>
+
+                            <!-- Pacco Regalo Dietro Destra (Oro/Crema) -->
+                            <g transform="rotate(7 98 88)">
+                                <rect x="76" y="66" width="42" height="42" rx="6" fill="#FDE68A"/>
+                                <rect x="73" y="59" width="48" height="10" rx="4" fill="#FCD34D"/>
+                                <rect x="93" y="59" width="8" height="49" fill="#E11D48"/>
+                                <path d="M97 59C91 51 84 53 87 59H97Z" fill="#E11D48"/>
+                                <path d="M97 59C103 51 110 53 107 59H97Z" fill="#E11D48"/>
+                            </g>
+
+                            <!-- Pacco Regalo Principale Centrale (Rosso Rubino con Fiocco Oro) -->
+                            <rect x="40" y="52" width="60" height="62" rx="8" fill="#E11D48"/>
+                            <!-- Riflesso morbido -->
+                            <rect x="44" y="56" width="12" height="54" rx="4" fill="#F43F5E" opacity="0.5"/>
+                            <!-- Coperchio -->
+                            <rect x="36" y="42" width="68" height="14" rx="5" fill="#BE123C"/>
+                            <!-- Nastro verticale e orizzontale -->
+                            <rect x="64" y="42" width="12" height="72" fill="#FBBF24"/>
+                            <rect x="40" y="76" width="60" height="10" fill="#FBBF24"/>
+                            <!-- Fiocco elaborato in cima -->
+                            <path d="M70 42C60 26 44 30 49 42H70Z" fill="#F59E0B"/>
+                            <path d="M70 42C80 26 96 30 91 42H70Z" fill="#F59E0B"/>
+                            <circle cx="70" cy="41" r="5" fill="#FDE68A"/>
+
+                            <!-- Stelline decorative -->
+                    <path d="M24 34L26 39L31 41L26 43L24 48L22 43L17 41L22 39L24 34Z" fill="#FB7185"/>
+                    <path d="M116 32L117.5 36L121.5 37.5L117.5 39L116 43L114.5 39L110.5 37.5L114.5 36L116 32Z" fill="#FBBF24"/>
+                    <circle cx="70" cy="18" r="2.5" fill="#FDA4AF"/>
+                </svg>
+            </div>
+
+            <div>
+                <h2 class="font-semibold text-base sm:text-lg text-slate-800 group-hover:text-rose-600 transition-colors">
+                    Un primo regalo
+                </h2>
+                <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                    Risolvi i giochi per sbloccarli
+                </p>
+            </div>
+        </button>
+
+        <!-- SECONDO RIQUADRO: CALENDARIO NATALE 2026 - NATALE 2027 -->
+        <button id="card-calendar" class="soft-card group relative bg-white border border-rose-100 hover:border-rose-300 rounded-3xl p-5 sm:p-7 aspect-square flex flex-col items-center justify-between text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400">
+            <div class="self-end px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-100">
+                366 giorni
+            </div>
+
+            <!-- Illustrazione SVG carina del Calendario dell'Amore con Cuore e Anelli -->
+            <div class="my-auto transform group-hover:scale-105 transition-transform duration-300">
+                <svg class="w-24 h-24 sm:w-32 sm:h-32" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Ombra morbida sotto il calendario -->
+                    <ellipse cx="70" cy="122" rx="44" ry="6.5" fill="#FFE4E6"/>
+
+                    <!-- Corpo principale del calendario (pagina posteriore effetto spessore) -->
+                    <rect x="26" y="34" width="88" height="82" rx="18" fill="#FECDD3"/>
+                    <!-- Corpo principale anteriore bianco -->
+                    <rect x="26" y="30" width="88" height="82" rx="18" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="2.5"/>
+
+                    <!-- Testata superiore rossa/rosa del calendario -->
+                    <path d="M27.25 48C27.25 38.7492 34.7492 31.25 44 31.25H96C105.251 31.25 112.75 38.7492 112.75 48V56H27.25V48Z" fill="#E11D48"/>
+                    <!-- Riflesso sulla testata -->
+                    <path d="M36 37H104" stroke="#FB7185" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+
+                    <!-- Anelli superiori rilegatura -->
+                    <rect x="46" y="21" width="8" height="17" rx="4" fill="#FBBF24" stroke="#B45309" stroke-width="1.5"/>
+                    <rect x="86" y="21" width="8" height="17" rx="4" fill="#FBBF24" stroke="#B45309" stroke-width="1.5"/>
+
+                    <!-- Grande Cuore dolce al centro della pagina -->
+                    <path d="M70 98.5C70 98.5 47 83.2 47 69.8C47 62.6 52.6 57.5 59.3 57.5C63.6 57.5 67.6 59.7 70 63.1C72.4 59.7 76.4 57.5 80.7 57.5C87.4 57.5 93 62.6 93 69.8C93 83.2 70 98.5 70 98.5Z" fill="#F43F5E"/>
+                    <!-- Riflesso lucido sul cuore -->
+                    <path d="M55 66.5C56.8 64.2 59.6 63.5 62.2 64.4" stroke="#FFE4E6" stroke-width="2.5" stroke-linecap="round"/>
+
+                    <!-- Stelline decorative intorno -->
+                    <path d="M18 46L19.8 50.2L24 52L19.8 53.8L18 58L16.2 53.8L12 52L16.2 50.2L18 46Z" fill="#FBBF24"/>
+                    <path d="M122 68L123.5 71.5L127 73L123.5 74.5L122 78L120.5 74.5L117 73L120.5 71.5L122 68Z" fill="#FB7185"/>
+                </svg>
+            </div>
+
+            <div>
+                <h2 class="font-semibold text-base sm:text-lg text-slate-800 group-hover:text-rose-600 transition-colors">
+                    Calendario
+                </h2>
+                <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                    Natale 2026 - Natale 2027
+                </p>
+            </div>
+        </button>
+
+        <!-- TERZO RIQUADRO: STORYBOOK FOTOGRAFICO -->
+        <button id="card-storybook" class="soft-card group relative bg-white border border-rose-100 hover:border-rose-300 rounded-3xl p-5 sm:p-7 aspect-square flex flex-col items-center justify-between text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300">
+            <div id="storybook-count-badge" class="self-end px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-100">
+                0 foto
+            </div>
+
+            <!-- Illustrazione SVG dello Storybook con Fotografie e Cuore -->
+            <div class="my-auto transform group-hover:scale-105 transition-transform duration-300">
+                <svg class="w-24 h-24 sm:w-32 sm:h-32" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="70" cy="122" rx="46" ry="6.5" fill="#FFE4E6"/>
+                    <!-- Copertina / Libro aperto -->
+                    <path d="M24 38C24 34.6863 26.6863 32 30 32H66C68.2091 32 70 33.7909 70 36V110C70 107.791 68.2091 106 66 106H30C26.6863 106 24 103.314 24 100V38Z" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="2.5"/>
+                    <path d="M116 38C116 34.6863 113.314 32 110 32H74C71.7909 32 70 33.7909 70 36V110C70 107.791 71.7909 106 74 106H110C113.314 106 116 103.314 116 100V38Z" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="2.5"/>
+                    <!-- Dorso centrale -->
+                    <line x1="70" y1="32" x2="70" y2="110" stroke="#E11D48" stroke-width="2.5"/>
+                    <!-- Mini Polaroid a sinistra -->
+                    <rect x="33" y="44" width="28" height="32" rx="3" transform="rotate(-6 33 44)" fill="#FFFFFF" stroke="#FECDD3" stroke-width="1.5"/>
+                    <rect x="36" y="47" width="22" height="18" rx="2" transform="rotate(-6 36 47)" fill="#FDA4AF"/>
+                    <!-- Cuore sulla pagina destra -->
+                    <path d="M93 74C93 74 79 64.5 79 56.2C79 51.8 82.4 48.6 86.6 48.6C89.2 48.6 91.6 50 93 52.1C94.4 50 96.8 48.6 99.4 48.6C103.6 48.6 107 51.8 107 56.2C107 64.5 93 74 93 74Z" fill="#E11D48"/>
+                    <!-- Righe di testo sulla pagina destra -->
+                    <line x1="79" y1="84" x2="106" y2="84" stroke="#FDA4AF" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="79" y1="92" x2="99" y2="92" stroke="#FECDD3" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <div>
+                <h2 class="font-semibold text-base sm:text-lg text-slate-800 group-hover:text-rose-600 transition-colors">
+                    Storybook
+                </h2>
+                <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                    I nostri ricordi più belli
+                </p>
+            </div>
+        </button>
+
+    </div>
+
+    <!-- =============================================================
+         TIMER IN TEMPO REALE DAL 28 APRILE 2025 (SOTTO I 3 QUADRATI)
+         ============================================================= -->
+    <div class="w-full max-w-2xl mt-7 sm:mt-12 bg-white/80 backdrop-blur-md border border-rose-100 rounded-3xl p-4 sm:p-7 shadow-[0_8px_30px_rgb(225,29,72,0.06)] text-center">
+        <div class="flex items-center justify-center gap-2 text-rose-500 text-[11px] sm:text-sm font-semibold uppercase tracking-widest mb-3 sm:mb-4">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+            <span>Quando tutto è iniziato</span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-1.5 sm:gap-4">
+                    <!-- Giorni -->
+                    <div class="bg-rose-50/70 rounded-2xl py-2.5 sm:py-3 px-1 sm:px-2 border border-rose-100/60">
+                        <div id="timer-days" class="text-xl sm:text-4xl font-bold text-slate-800 tabular-nums">0</div>
+                        <div class="text-[10px] sm:text-xs font-medium text-rose-500 uppercase tracking-wider mt-1">Giorni</div>
+                    </div>
+                    <!-- Ore -->
+                    <div class="bg-rose-50/70 rounded-2xl py-2.5 sm:py-3 px-1 sm:px-2 border border-rose-100/60">
+                        <div id="timer-hours" class="text-xl sm:text-4xl font-bold text-slate-800 tabular-nums">00</div>
+                        <div class="text-[10px] sm:text-xs font-medium text-rose-500 uppercase tracking-wider mt-1">Ore</div>
+                    </div>
+                    <!-- Minuti -->
+                    <div class="bg-rose-50/70 rounded-2xl py-2.5 sm:py-3 px-1 sm:px-2 border border-rose-100/60">
+                        <div id="timer-minutes" class="text-xl sm:text-4xl font-bold text-slate-800 tabular-nums">00</div>
+                        <div class="text-[10px] sm:text-xs font-medium text-rose-500 uppercase tracking-wider mt-1">Minuti</div>
+                    </div>
+                    <!-- Secondi -->
+                    <div class="bg-rose-50/70 rounded-2xl py-2.5 sm:py-3 px-1 sm:px-2 border border-rose-100/60">
+                        <div id="timer-seconds" class="text-xl sm:text-4xl font-bold text-rose-600 tabular-nums">00</div>
+                        <div class="text-[10px] sm:text-xs font-medium text-rose-500 uppercase tracking-wider mt-1">Secondi</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- *****************************************************************
+             3. SEZIONE REGALI (3 SOTTORIQUADRI + GIOCHI MEDIO-COMPLESSI)
+             ***************************************************************** -->
+        <div id="gifts-view" class="hidden max-w-4xl w-full mx-auto my-auto flex flex-col items-center animate-fade-in">
+            
+            <!-- Barra superiore con tasto Indietro -->
+            <div class="w-full max-w-3xl flex items-center justify-between mb-5 sm:mb-6">
+                <button id="back-to-dashboard-btn" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white border border-rose-100 text-slate-600 hover:text-rose-600 hover:border-rose-200 shadow-sm transition-all cursor-pointer text-xs sm:text-sm font-medium">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                    </svg>
+                    Torna indietro
+                </button>
+
+                <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-rose-500 bg-rose-50 px-3 py-1.5 rounded-full border border-rose-100">
+                    Sfide Segrete
+                </span>
+            </div>
+
+            <!-- Intestazione Sezione Regali -->
+            <div class="text-center mb-6 sm:mb-8 max-w-lg px-2">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-800">
+                    Un Primo Regalo
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1.5 sm:mt-2">
+                    Clicca su ciascun riquadro e risolvi la sfida per sbloccare il tuo regalo!
+                </p>
+            </div>
+
+            <!-- I 3 SOTTORIQUADRI DEI GIOCHI -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 w-full max-w-[280px] sm:max-w-3xl">
+                
+                <!-- SOTTORIQUADRO 1 -->
+                <div id="subcard-1" onclick="openGameModal(1)" class="soft-card bg-white border border-rose-100 rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-between text-center cursor-pointer relative overflow-hidden">
+                    <div id="badge-game-1" class="self-end px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-600 border border-amber-200">
+                        Da sbloccare
+                    </div>
+
+                    <div class="my-5 sm:my-6 w-18 h-18 sm:w-20 sm:h-20 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                        <span class="font-serif text-3xl sm:text-4xl font-bold">1</span>
+                    </div>
+
+                    <div id="code-box-1" class="hidden mt-2 w-full py-2 px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+                        Regalo Sbloccato! 🎁
+                    </div>
+                </div>
+
+                <!-- SOTTORIQUADRO 2 -->
+                <div id="subcard-2" onclick="openGameModal(2)" class="soft-card bg-white border border-rose-100 rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-between text-center cursor-pointer relative overflow-hidden">
+                    <div id="badge-game-2" class="self-end px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-600 border border-amber-200">
+                        Da sbloccare
+                    </div>
+
+                    <div class="my-5 sm:my-6 w-18 h-18 sm:w-20 sm:h-20 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                        <span class="font-serif text-3xl sm:text-4xl font-bold">2</span>
+                    </div>
+
+                    <div id="code-box-2" class="hidden mt-2 w-full py-2 px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+                        Regalo Sbloccato! 🎁
+                    </div>
+                </div>
+
+                <!-- SOTTORIQUADRO 3 -->
+                <div id="subcard-3" onclick="openGameModal(3)" class="soft-card bg-white border border-rose-100 rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-between text-center cursor-pointer relative overflow-hidden">
+                    <div id="badge-game-3" class="self-end px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-600 border border-amber-200">
+                        Da sbloccare
+                    </div>
+
+                    <div class="my-5 sm:my-6 w-18 h-18 sm:w-20 sm:h-20 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                        <span class="font-serif text-3xl sm:text-4xl font-bold">3</span>
+                    </div>
+
+                    <div id="code-box-3" class="hidden mt-2 w-full py-2 px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+                        Regalo Sbloccato! 🎁
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- *****************************************************************
+             4. SEZIONE CALENDARIO (NATALE 2026 - NATALE 2027)
+             ***************************************************************** -->
+        <div id="calendar-view" class="hidden max-w-4xl w-full mx-auto my-auto flex flex-col items-center animate-fade-in">
+            <div class="w-full max-w-3xl flex items-center justify-between mb-5 sm:mb-6">
+                <button id="back-from-calendar-btn" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white border border-rose-100 text-slate-600 hover:text-rose-600 hover:border-rose-200 shadow-sm transition-all cursor-pointer text-xs sm:text-sm font-medium">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                    </svg>
+                    Torna indietro
+                </button>
+
+                <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-rose-500 bg-rose-50 px-3 py-1.5 rounded-full border border-rose-100">
+                    Natale 2026 - 2027
+                </span>
+            </div>
+
+            <div class="text-center mb-5 sm:mb-6 max-w-lg px-2">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-800">
+                    Un Pensiero Ogni Giorno
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1.5 sm:mt-2">
+                    Apri la casella di oggi per scoprire una frase incoraggiante o una dedica speciale scritta apposta per te.
+                </p>
+            </div>
+
+            <!-- Countdown di sblocco del prossimo pensiero -->
+            <div id="unlock-countdown-box" class="w-full max-w-3xl mb-5 sm:mb-6 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-3xl p-4 sm:p-6 shadow-lg text-center">
+                <span id="countdown-label" class="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full mb-2.5 sm:mb-3">
+                    Prossimo pensiero tra
+                </span>
+                <div id="countdown-timer-grid" class="grid grid-cols-4 gap-1.5 sm:gap-4 max-w-md mx-auto">
+                    <div class="bg-white/15 backdrop-blur-sm rounded-2xl py-2 sm:py-2.5 px-1 sm:px-2">
+                        <div id="cd-days" class="text-lg sm:text-3xl font-bold tabular-nums">0</div>
+                        <div class="text-[10px] sm:text-xs uppercase tracking-wider text-rose-100 mt-0.5">Giorni</div>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-sm rounded-2xl py-2 sm:py-2.5 px-1 sm:px-2">
+                        <div id="cd-hours" class="text-lg sm:text-3xl font-bold tabular-nums">00</div>
+                        <div class="text-[10px] sm:text-xs uppercase tracking-wider text-rose-100 mt-0.5">Ore</div>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-sm rounded-2xl py-2 sm:py-2.5 px-1 sm:px-2">
+                        <div id="cd-minutes" class="text-lg sm:text-3xl font-bold tabular-nums">00</div>
+                        <div class="text-[10px] sm:text-xs uppercase tracking-wider text-rose-100 mt-0.5">Minuti</div>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-sm rounded-2xl py-2 sm:py-2.5 px-1 sm:px-2">
+                        <div id="cd-seconds" class="text-lg sm:text-3xl font-bold tabular-nums">00</div>
+                        <div class="text-[10px] sm:text-xs uppercase tracking-wider text-rose-100 mt-0.5">Secondi</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigazione Mesi -->
+            <div class="w-full max-w-3xl bg-white border border-rose-100 rounded-3xl p-3 sm:p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-4 sm:mb-5">
+                    <button id="prev-month-btn" class="p-2.5 sm:p-3 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                        </svg>
+                    </button>
+                    <h3 id="calendar-month-title" class="font-serif text-lg sm:text-xl font-bold text-slate-800"></h3>
+                    <button id="next-month-btn" class="p-2.5 sm:p-3 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Intestazione giorni della settimana -->
+                <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                    <div>Lun</div>
+                    <div>Mar</div>
+                    <div>Mer</div>
+                    <div>Gio</div>
+                    <div>Ven</div>
+                    <div>Sab</div>
+                    <div>Dom</div>
+                </div>
+
+                <!-- Griglia giorni del mese -->
+                <div id="calendar-days-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
+
+                <!-- Legenda stati con pallini colorati -->
+                <div class="mt-5 sm:mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs font-medium text-slate-600">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300 inline-block"></span>
+                        <span>Da sbloccare</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+                        <span>Da leggere</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+                        <span>Letto</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- *****************************************************************
+             5. SEZIONE STORYBOOK FOTOGRAFICO (GALLERIA ILLIMITATA)
+             ***************************************************************** -->
+        <div id="storybook-view" class="hidden max-w-5xl w-full mx-auto my-auto flex flex-col items-center animate-fade-in">
+            <div class="w-full max-w-4xl flex items-center justify-between mb-5 sm:mb-6">
+                <button id="back-from-storybook-btn" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white border border-rose-100 text-slate-600 hover:text-rose-600 hover:border-rose-200 shadow-sm transition-all cursor-pointer text-xs sm:text-sm font-medium">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                    </svg>
+                    Torna indietro
+                </button>
+
+                <span id="storybook-total-pill" class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-rose-500 bg-rose-50 px-3 py-1.5 rounded-full border border-rose-100">
+                    0 Ricordi
+                </span>
+            </div>
+
+            <div class="text-center mb-5 sm:mb-6 max-w-xl px-2">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-800">
+                    Il Nostro Storybook
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+                    Aggiungi tutte le foto che vuoi, con data e dedica, per custodire ogni momento insieme.
+                </p>
+            </div>
+
+            <!-- Pannello per aggiungere nuove foto (supporta selezione multipla illimitata) -->
+            <div class="w-full max-w-4xl bg-white border border-rose-100 rounded-3xl p-4 sm:p-6 shadow-sm mb-6">
+                <div class="flex flex-col sm:flex-row gap-3 sm:items-end">
+                    <div class="flex-1">
+                        <label for="storybook-caption-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Didascalia o momento speciale (opzionale)
+                        </label>
+                        <input id="storybook-caption-input" type="text" placeholder="Es. La nostra prima gita insieme..." class="w-full px-4 py-2.5 rounded-2xl border border-rose-100 bg-rose-50/30 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-300 focus:bg-white transition-all" />
+                    </div>
+
+                    <label for="storybook-file-input" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition-all cursor-pointer shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        Aggiungi Foto
+                    </label>
+                    <input id="storybook-file-input" type="file" accept="image/*" multiple class="hidden" />
+                </div>
+                <p id="storybook-status-msg" class="text-xs text-rose-500 mt-2.5 hidden"></p>
+            </div>
+
+            <!-- Griglia delle foto dello Storybook -->
+            <div id="storybook-grid" class="w-full max-w-4xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+
+            <!-- Stato vuoto quando non ci sono ancora foto -->
+            <div id="storybook-empty-state" class="w-full max-w-4xl bg-white/80 border border-dashed border-rose-200 rounded-3xl p-8 sm:p-12 text-center">
+                <div class="w-14 h-14 mx-auto rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mb-3">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                    </svg>
+                </div>
+                <h3 class="font-serif text-lg font-bold text-slate-700">Il vostro album è pronto!</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-md mx-auto">
+                    Clicca su "Aggiungi Foto" per caricare una o più immagini senza limiti e iniziare a scrivere la vostra storia.
+                </p>
+            </div>
+        </div>
+
+        <!-- Footer minimale -->
+        <footer class="text-center text-xs text-slate-400 mt-8 pb-2">
+            Fatto con il cuore ❤️
+        </footer>
+
+    </main>
+
+    <!-- =====================================================================
+         MODALE PER I GIOCHI E MESSAGGI (NESSUN ALERT USATO)
+         ===================================================================== -->
+    <div id="game-modal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 transition-opacity">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl border border-rose-100 relative max-h-[90dvh] overflow-y-auto">
+            
+            <!-- Tasto Chiudi Modale -->
+            <button id="close-modal-btn" aria-label="Chiudi" class="absolute top-4 right-4 sm:top-5 sm:right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 flex items-center justify-center transition-colors cursor-pointer z-20">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <!-- Contenuto Dinamico del Gioco -->
+            <div id="modal-content"></div>
+
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         SCRIPT JAVASCRIPT COMPLETO
+         ===================================================================== -->
+    <script>
+        const PASSWORD_HASH = '05d594e9f727891da80315f5b891d2d4c2131e2a777ced3102ce47a707474cfb';
+        const passwordForm = document.getElementById('password-form');
+        const passwordInput = document.getElementById('site-password');
+        const passwordError = document.getElementById('password-error');
+
+        passwordForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            passwordError.textContent = '';
+
+            const passwordBytes = new TextEncoder().encode(passwordInput.value);
+            const digest = await crypto.subtle.digest('SHA-256', passwordBytes);
+            const passwordHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+
+            if (passwordHash === PASSWORD_HASH) {
+                document.getElementById('password-screen').classList.add('hidden');
+                passwordInput.value = '';
+            } else {
+                passwordError.textContent = 'Password non corretta. Riprova.';
+                passwordInput.select();
+            }
+        });
+
+        /**
+         * STATO DELL'APPLICAZIONE (Persistente tramite localStorage)
+         */
+        const STORAGE_KEY = 'romantic_surprise_state_v1';
+        let appState = {
+            game1Solved: false,
+            game2Solved: false,
+            game3Solved: false,
+            readDays: [],
+            storybookPhotos: []
+        };
+
+        // Caricamento stato salvato
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    appState = { ...appState, ...JSON.parse(saved) };
+                    if (!Array.isArray(appState.readDays)) appState.readDays = [];
+                    if (!Array.isArray(appState.storybookPhotos)) appState.storybookPhotos = [];
+                }
+            } catch (e) {
+                console.warn('Impossibile leggere localStorage:', e);
+            }
+            updateCompletionUI();
+        }
+
+        // Salvataggio stato (con gestione graceful se il limite locale del browser è raggiunto)
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                return true;
+            } catch (e) {
+                console.warn('Spazio locale pieno o non disponibile:', e);
+                return false;
+            }
+        }
+
+        // Aggiorna badge e contatori nella UI
+        function updateCompletionUI() {
+            const count = [appState.game1Solved, appState.game2Solved, appState.game3Solved].filter(Boolean).length;
+            const mainBadge = document.getElementById('gifts-progress-badge');
+            if (mainBadge) {
+                mainBadge.textContent = `${count} / 3 sbloccati`;
+                if (count === 3) {
+                    mainBadge.className = 'self-end px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200';
+                }
+            }
+
+            // Aggiorna badge Storybook nella Dashboard
+            const totalPhotos = appState.storybookPhotos.length;
+            const sbBadge = document.getElementById('storybook-count-badge');
+            const sbPill = document.getElementById('storybook-total-pill');
+            if (sbBadge) {
+                sbBadge.textContent = totalPhotos === 1 ? '1 foto' : `${totalPhotos} foto`;
+            }
+            if (sbPill) {
+                sbPill.textContent = totalPhotos === 1 ? '1 Ricordo' : `${totalPhotos} Ricordi`;
+            }
+
+            // Aggiorna i 3 sottoriquadri
+            [1, 2, 3].forEach(num => {
+                const isSolved = appState[`game${num}Solved`];
+                const badge = document.getElementById(`badge-game-${num}`);
+                const codeBox = document.getElementById(`code-box-${num}`);
+                const card = document.getElementById(`subcard-${num}`);
+
+                if (isSolved && badge && codeBox && card) {
+                    badge.textContent = 'Completato ✓';
+                    badge.className = 'self-end px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200';
+                    codeBox.classList.remove('hidden');
+                    card.classList.add('border-emerald-200', 'bg-emerald-50/10');
+                }
+            });
+        }
+
+        /**
+         * 1. GESTIONE SPLASH SCREEN & NAVIGAZIONE
+         */
+        const splashScreen = document.getElementById('splash-screen');
+        const startHeartBtn = document.getElementById('start-heart-btn');
+        const appContainer = document.getElementById('app-container');
+        const dashboardView = document.getElementById('dashboard-view');
+        const giftsView = document.getElementById('gifts-view');
+        const calendarView = document.getElementById('calendar-view');
+        const storybookView = document.getElementById('storybook-view');
+
+        startHeartBtn.addEventListener('click', () => {
+            splashScreen.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                splashScreen.classList.add('hidden');
+                appContainer.classList.remove('hidden');
+            }, 600);
+        });
+
+        // Click sul Primo Riquadro (Un primo regalo)
+        document.getElementById('card-gifts').addEventListener('click', () => {
+            dashboardView.classList.add('hidden');
+            giftsView.classList.remove('hidden');
+        });
+
+        // Click sul Secondo Riquadro (Calendario)
+        document.getElementById('card-calendar').addEventListener('click', () => {
+            dashboardView.classList.add('hidden');
+            calendarView.classList.remove('hidden');
+            renderCalendar();
+        });
+
+        // Click sul Terzo Riquadro (Storybook)
+        document.getElementById('card-storybook').addEventListener('click', () => {
+            dashboardView.classList.add('hidden');
+            storybookView.classList.remove('hidden');
+            renderStorybook();
+        });
+
+        // Click su Torna Indietro (da Regali, Calendario e Storybook)
+        document.getElementById('back-to-dashboard-btn').addEventListener('click', () => {
+            giftsView.classList.add('hidden');
+            dashboardView.classList.remove('hidden');
+        });
+
+        document.getElementById('back-from-calendar-btn').addEventListener('click', () => {
+            calendarView.classList.add('hidden');
+            dashboardView.classList.remove('hidden');
+        });
+
+        document.getElementById('back-from-storybook-btn').addEventListener('click', () => {
+            storybookView.classList.add('hidden');
+            dashboardView.classList.remove('hidden');
+        });
+
+        /**
+         * 2. TIMER IN TEMPO REALE DAL 28 APRILE 2025
+         */
+        const START_DATE = new Date('2025-04-28T00:00:00');
+
+        function updateTimer() {
+            const now = new Date();
+            let diff = now - START_DATE;
+
+            // Sicurezza nel caso l'orologio di sistema sia antecedente
+            if (diff < 0) diff = 0;
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / 1000 / 60) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('timer-days').textContent = days;
+            document.getElementById('timer-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('timer-minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('timer-seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        setInterval(updateTimer, 1000);
+        updateTimer();
+
+        /**
+         * 3. GESTIONE MODALE & PLACEHOLDER RIQUADRI 2 E 3
+         */
+        const gameModal = document.getElementById('game-modal');
+        const modalContent = document.getElementById('modal-content');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        function closeModal() {
+            gameModal.classList.add('hidden');
+            modalContent.innerHTML = '';
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+        gameModal.addEventListener('click', (e) => {
+            if (e.target === gameModal) closeModal();
+        });
+
+        function openPlaceholderModal(slotNumber) {
+            modalContent.innerHTML = `
+                <div class="text-center py-6">
+                    <div class="w-16 h-16 mx-auto rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mb-4">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-serif text-2xl font-bold text-slate-800">Spazio #${slotNumber}</h3>
+                    <p class="text-sm text-slate-500 mt-2 max-w-xs mx-auto leading-relaxed">
+                        Questo riquadro è pronto per essere personalizzato con nuovi ricordi, foto o sorprese!
+                    </p>
+                    <button onclick="closeModal()" class="mt-6 px-6 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition-colors cursor-pointer">
+                        Ho capito
+                    </button>
+                </div>
+            `;
+            gameModal.classList.remove('hidden');
+        }
+
+        /**
+         * SCHERMATA DI VITTORIA (SENZA CODICI SEGRETI E SENZA SVELARE IL REGALO)
+         */
+        function showSecretVictory(gameNumber) {
+            appState[`game${gameNumber}Solved`] = true;
+            saveState();
+            launchConfetti();
+
+            modalContent.innerHTML = `
+                <div class="text-center py-4 animate-fade-in">
+                    <div class="w-20 h-20 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4 shadow-inner">
+                        <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                        </svg>
+                    </div>
+                    
+                    <span class="text-xs font-bold uppercase tracking-widest text-emerald-600">Sfida Superata!</span>
+                    <h3 class="font-serif text-2xl sm:text-3xl font-bold text-slate-800 mt-1">
+                        Regalo ${gameNumber} Sbloccato! 🎁
+                    </h3>
+                    
+                    <p class="text-sm text-slate-500 mt-3 mb-6 leading-relaxed">
+                        Complimenti amore mio! Hai risolto la sfida e hai ufficialmente sbloccato il tuo regalo numero ${gameNumber}!
+                    </p>
+
+                    <button onclick="closeModal()" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-md transition-all cursor-pointer">
+                        Torna ai Regali
+                    </button>
+                </div>
+            `;
+        }
+
+        /**
+         * APERTURA DEI 3 MINI-GIOCHI MEDIO-COMPLESSI
+         */
+        function openGameModal(gameNumber) {
+            gameModal.classList.remove('hidden');
+            if (gameNumber === 1) initMemoryGame();
+            if (gameNumber === 2) initHeartPuzzleGame();
+            if (gameNumber === 3) initCipherLockGame();
+        }
+
+        /* ===================================================================
+           GIOCO 1: MEMORY AVANZATO (6 COPPIE = 12 CARTE)
+           =================================================================== */
+        function initMemoryGame() {
+            // 6 coppie distinte (12 carte totali) con icone SVG curate
+            const symbols = [
+                { id: 'heart', color: 'text-rose-600', svg: `<path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>` },
+                { id: 'music', color: 'text-indigo-600', svg: `<path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>` },
+                { id: 'star', color: 'text-amber-500', svg: `<path fill="currentColor" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>` },
+                { id: 'diamond', color: 'text-cyan-600', svg: `<path stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none" d="M6 3h12l4 6-10 12L2 9l4-6zM2 9h20M12 21L8 9l4-6 4 6-4 12z"/>` },
+                { id: 'moon', color: 'text-purple-600', svg: `<path fill="currentColor" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>` },
+                { id: 'infinity', color: 'text-emerald-600', svg: `<path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none" d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/>` }
+            ];
+
+            // Duplica e mescola le 12 carte
+            let cards = [...symbols, ...symbols]
+                .map((item, idx) => ({ ...item, uid: idx }))
+                .sort(() => Math.random() - 0.5);
+
+            let flipped = [];
+            let matchedCount = 0;
+            let moves = 0;
+            let lockBoard = false;
+
+            modalContent.innerHTML = `
+                <div class="text-center mb-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-500">Sfida 1 • 6 Coppie</span>
+                    <h3 class="font-serif text-2xl font-bold text-slate-800">Memory Segreto</h3>
+                    <div class="flex justify-center gap-4 mt-2 text-xs font-medium text-slate-500">
+                        <span>Mosse: <strong id="mem-moves" class="text-slate-800">0</strong></span>
+                        <span>Coppie: <strong id="mem-pairs" class="text-rose-600">0 / 6</strong></span>
+                    </div>
+                </div>
+
+                <div id="memory-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3 my-4">
+                    ${cards.map((card, index) => `
+                        <button data-index="${index}" class="mem-card perspective-1000 aspect-square w-full cursor-pointer focus:outline-none">
+                            <div class="mem-inner relative w-full h-full transform-style-3d">
+                                <!-- Retro della carta -->
+                                <div class="backface-hidden absolute inset-0 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-600 text-white flex items-center justify-center shadow-sm border border-rose-400">
+                                    <svg class="w-6 h-6 opacity-80" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                    </svg>
+                                </div>
+                                <!-- Fronte della carta -->
+                                <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-2xl bg-rose-50 border-2 border-rose-200 flex items-center justify-center ${card.color}">
+                                    <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 24 24">
+                                        ${card.svg}
+                                    </svg>
+                                </div>
+                            </div>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            const cardElements = modalContent.querySelectorAll('.mem-card');
+            cardElements.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (lockBoard) return;
+                    const idx = parseInt(btn.dataset.index);
+                    const inner = btn.querySelector('.mem-inner');
+
+                    // Ignora se già girata o già trovata
+                    if (inner.classList.contains('rotate-y-180')) return;
+
+                    inner.classList.add('rotate-y-180');
+                    flipped.push({ idx, id: cards[idx].id, inner });
+
+                    if (flipped.length === 2) {
+                        moves++;
+                        document.getElementById('mem-moves').textContent = moves;
+                        lockBoard = true;
+
+                        const [first, second] = flipped;
+                        if (first.id === second.id) {
+                            matchedCount++;
+                            document.getElementById('mem-pairs').textContent = `${matchedCount} / 6`;
+                            flipped = [];
+                            lockBoard = false;
+
+                            if (matchedCount === 6) {
+                                setTimeout(() => showSecretVictory(1), 500);
+                            }
+                        } else {
+                            setTimeout(() => {
+                                first.inner.classList.remove('rotate-y-180');
+                                second.inner.classList.remove('rotate-y-180');
+                                flipped = [];
+                                lockBoard = false;
+                            }, 800);
+                        }
+                    }
+                });
+            });
+        }
+
+        /* ===================================================================
+           GIOCO 2: PUZZLE / MOSAICO DEL CUORE SFACCETTATO (3x3 ROTAZIONE + SCAMBIO)
+           Un cuore artistico vettoriale ad alta definizione diviso in 9 tessere:
+           L'utente clicca due tessere per scambiarle di posto e ricomporre il cuore!
+           =================================================================== */
+        function initHeartPuzzleGame() {
+            // Array posizioni 0..8 mescolato (garantito non risolto all'avvio)
+            let board = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+            do {
+                board.sort(() => Math.random() - 0.5);
+            } while (board.every((val, i) => val === i));
+
+            let selectedSlot = null;
+            let swaps = 0;
+
+            // Illustrazione SVG di un cuore gioiello sfaccettato e ornato (300x300 viewBox)
+            const heartArtworkSVG = `
+                <svg viewBox="0 0 300 300" class="w-full h-full block">
+                    <defs>
+                        <radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#FFF1F2"/>
+                            <stop offset="100%" stop-color="#FFE4E6"/>
+                        </radialGradient>
+                        <linearGradient id="heartLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#FB7185"/>
+                            <stop offset="100%" stop-color="#E11D48"/>
+                        </linearGradient>
+                        <linearGradient id="heartRight" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#E11D48"/>
+                            <stop offset="100%" stop-color="#9F1239"/>
+                        </linearGradient>
+                        <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#FDE68A"/>
+                            <stop offset="50%" stop-color="#F59E0B"/>
+                            <stop offset="100%" stop-color="#B45309"/>
+                        </linearGradient>
+                    </defs>
+                    
+                    <!-- Sfondo decorato -->
+                    <rect width="300" height="300" fill="url(#bgGlow)"/>
+                    <circle cx="150" cy="150" r="125" fill="none" stroke="#FDA4AF" stroke-width="1.5" stroke-dasharray="6 6"/>
+                    <circle cx="150" cy="150" r="108" fill="none" stroke="url(#goldRim)" stroke-width="2"/>
+
+                    <!-- Bordo esterno Oro del Cuore -->
+                    <path d="M150 248 C150 248 42 178 42 104 C42 66 72 42 106 42 C127 42 142 53 150 68 C158 53 173 42 194 42 C228 42 258 66 258 104 C258 178 150 248 150 248 Z" fill="url(#goldRim)"/>
+
+                    <!-- Metà Sinistra Sfaccettata -->
+                    <path d="M150 238 C150 238 50 172 50 104 C50 71 76 50 106 50 C125 50 140 60 150 76 L150 238 Z" fill="url(#heartLeft)"/>
+                    <!-- Sfaccettature interne Sinistra -->
+                    <polygon points="150,76 106,50 96,115 150,135" fill="#FDA4AF" opacity="0.45"/>
+                    <polygon points="50,104 96,115 88,168 150,238" fill="#BE123C" opacity="0.25"/>
+
+                    <!-- Metà Destra Sfaccettata -->
+                    <path d="M150 238 C150 238 250 172 250 104 C250 71 224 50 194 50 C175 50 160 60 150 76 L150 238 Z" fill="url(#heartRight)"/>
+                    <!-- Sfaccettature interne Destra -->
+                    <polygon points="150,76 194,50 204,115 150,135" fill="#FB7185" opacity="0.35"/>
+                    <polygon points="250,104 204,115 212,168 150,238" fill="#881337" opacity="0.4"/>
+
+                    <!-- Dettagli luminosi & stelline -->
+                    <path d="M84 74 Q94 64 108 68" stroke="#FFF1F2" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.8"/>
+                    <circle cx="150" cy="135" r="6" fill="#FDE68A"/>
+                    <path d="M40 45 L43 52 L50 55 L43 58 L40 65 L37 58 L30 55 L37 52 Z" fill="#F59E0B"/>
+                    <path d="M260 45 L263 52 L270 55 L263 58 L260 65 L257 58 L250 55 L257 52 Z" fill="#F59E0B"/>
+                    <path d="M150 16 L152 21 L157 23 L152 25 L150 30 L148 25 L143 23 L148 21 Z" fill="#E11D48"/>
+                </svg>
+            `;
+
+            function renderPuzzle() {
+                modalContent.innerHTML = `
+                    <div class="text-center mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-500">Sfida 2 • Mosaico 3×3</span>
+                        <h3 class="font-serif text-2xl font-bold text-slate-800">Ricomponi il Cuore</h3>
+                        <p class="text-xs text-slate-500 mt-1">Tocca due tessere per scambiarle di posto (<strong id="puzzle-swaps">${swaps}</strong> scambi)</p>
+                    </div>
+
+                    <div id="puzzle-grid" class="grid grid-cols-3 gap-1.5 bg-rose-200/70 p-2 rounded-2xl w-full max-w-[270px] sm:max-w-[310px] mx-auto shadow-inner">
+                        ${board.map((pieceIndex, slotIndex) => {
+                            const row = Math.floor(pieceIndex / 3);
+                            const col = pieceIndex % 3;
+                            const isSelected = selectedSlot === slotIndex;
+                            const isCorrect = pieceIndex === slotIndex;
+                            return `
+                                <button data-slot="${slotIndex}" class="puzzle-tile relative aspect-square overflow-hidden rounded-xl cursor-pointer transition-all duration-200 ${isSelected ? 'ring-4 ring-amber-400 scale-95 z-10' : 'hover:opacity-95'} ${isCorrect ? 'ring-1 ring-emerald-400/50' : ''}">
+                                    <div style="width: 300%; height: 300%; transform: translate(-${col * 33.3333}%, -${row * 33.3333}%);">
+                                        ${heartArtworkSVG}
+                                    </div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div class="mt-4 text-center">
+                        <span class="inline-block text-[11px] text-slate-400 bg-slate-50 px-3 py-1 rounded-full">
+                            Suggerimento: ricostruisci il cuore dorato al centro
+                        </span>
+                    </div>
+                `;
+
+                modalContent.querySelectorAll('.puzzle-tile').forEach(tile => {
+                    tile.addEventListener('click', () => {
+                        const clickedSlot = parseInt(tile.dataset.slot);
+                        if (selectedSlot === null) {
+                            selectedSlot = clickedSlot;
+                            renderPuzzle();
+                        } else if (selectedSlot === clickedSlot) {
+                            selectedSlot = null;
+                            renderPuzzle();
+                        } else {
+                            // Scambia le due tessere
+                            const temp = board[selectedSlot];
+                            board[selectedSlot] = board[clickedSlot];
+                            board[clickedSlot] = temp;
+                            selectedSlot = null;
+                            swaps++;
+                            renderPuzzle();
+
+                            // Controlla vittoria
+                            if (board.every((val, idx) => val === idx)) {
+                                setTimeout(() => showSecretVictory(2), 450);
+                            }
+                        }
+                    });
+                });
+            }
+
+            renderPuzzle();
+        }
+
+        /* ===================================================================
+           GIOCO 3: SCRIGNO SEGRETO A COMBINAZIONE (4 CIFRE + 4 INDIZI LOGICI)
+           La combinazione è legata alla data speciale 28/04 -> 2 - 8 - 0 - 4
+           =================================================================== */
+        function initCipherLockGame() {
+            const targetCode = [2, 8, 0, 4]; // 28 Aprile!
+            let currentDigits = [0, 0, 0, 0];
+
+            modalContent.innerHTML = `
+                <div class="text-center mb-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-500">Sfida 3 • Enigma</span>
+                    <h3 class="font-serif text-2xl font-bold text-slate-800">Il Lucchetto del Tempo</h3>
+                    <p class="text-xs text-slate-500 mt-1">Decifra i 4 indizi per trovare la combinazione esatta</p>
+                </div>
+
+                <!-- Selettore a 4 cifre -->
+                <div class="flex justify-center gap-2 sm:gap-3 my-4 sm:my-5">
+                    ${[0, 1, 2, 3].map(idx => `
+                        <div class="flex flex-col items-center bg-rose-50/80 border border-rose-200 rounded-2xl p-1.5 sm:p-2 w-14 sm:w-18">
+                            <button data-idx="${idx}" data-dir="1" class="digit-btn w-full py-2 text-rose-600 hover:bg-rose-100 rounded-xl font-bold text-base sm:text-lg cursor-pointer transition-colors">▲</button>
+                            <div id="digit-val-${idx}" class="text-xl sm:text-3xl font-mono font-bold text-slate-800 my-1">0</div>
+                            <button data-idx="${idx}" data-dir="-1" class="digit-btn w-full py-2 text-rose-600 hover:bg-rose-100 rounded-xl font-bold text-base sm:text-lg cursor-pointer transition-colors">▼</button>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <!-- I 4 Indizi -->
+                <div class="space-y-2 text-left bg-slate-50 p-4 rounded-2xl border border-slate-100 text-xs sm:text-sm text-slate-600">
+                    <div class="flex items-start gap-2">
+                        <span class="font-bold text-rose-600">1ª Cifra:</span>
+                        <span>Il numero di persone in una coppia perfetta (Noi).</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="font-bold text-rose-600">2ª Cifra:</span>
+                        <span>Ruota il simbolo dell'infinito (∞) di 90 gradi...</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="font-bold text-rose-600">3ª Cifra:</span>
+                        <span>I dubbi che ho su di te (nessuno!).</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="font-bold text-rose-600">4ª Cifra:</span>
+                        <span>Il mese di Aprile sul calendario.</span>
+                    </div>
+                </div>
+
+                <div id="lock-feedback" class="h-5 text-center text-xs font-semibold text-rose-600 mt-3"></div>
+
+                <button id="unlock-btn" class="mt-2 w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-md transition-all cursor-pointer">
+                    Apri lo Scrigno
+                </button>
+            `;
+
+            modalContent.querySelectorAll('.digit-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = parseInt(btn.dataset.idx);
+                    const dir = parseInt(btn.dataset.dir);
+                    currentDigits[idx] = (currentDigits[idx] + dir + 10) % 10;
+                    document.getElementById(`digit-val-${idx}`).textContent = currentDigits[idx];
+                    document.getElementById('lock-feedback').textContent = '';
+                });
+            });
+
+            document.getElementById('unlock-btn').addEventListener('click', () => {
+                const isCorrect = currentDigits.every((val, i) => val === targetCode[i]);
+                if (isCorrect) {
+                    showSecretVictory(3);
+                } else {
+                    const feedback = document.getElementById('lock-feedback');
+                    feedback.textContent = 'Combinazione errata! Rileggi bene gli indizi (pensa alla nostra data...)';
+                }
+            });
+        }
+
+        /**
+         * 4. EFFETTO CORIANDOLI FESTIVO SU CANVAS RESPONSIVE
+         */
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#E11D48', '#FB7185', '#FBBF24', '#34D399', '#F43F5E', '#FDA4AF'];
+            const pieces = Array.from({ length: 90 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                size: Math.random() * 7 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                speedY: Math.random() * 3.5 + 2,
+                speedX: Math.random() * 2 - 1,
+                rotation: Math.random() * 360,
+                rotSpeed: Math.random() * 6 - 3
+            }));
+
+            let frame = 0;
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += p.rotSpeed;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    ctx.restore();
+                });
+
+                frame++;
+                if (frame < 160) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animateConfetti();
+        }
+
+        /**
+         * 5. CALENDARIO NATALE 2026 - NATALE 2027 CON DEDICHE SPECIALI E FRASI QUOTIDIANE
+         */
+        const CAL_START = new Date(2026, 11, 25); // 25 Dicembre 2026
+        const CAL_END = new Date(2027, 11, 25);   // 25 Dicembre 2027
+
+        const MONTHS_CONFIG = [
+            { year: 2026, month: 11, name: 'Dicembre 2026' },
+            { year: 2027, month: 0,  name: 'Gennaio 2027' },
+            { year: 2027, month: 1,  name: 'Febbraio 2027' },
+            { year: 2027, month: 2,  name: 'Marzo 2027' },
+            { year: 2027, month: 3,  name: 'Aprile 2027' },
+            { year: 2027, month: 4,  name: 'Maggio 2027' },
+            { year: 2027, month: 5,  name: 'Giugno 2027' },
+            { year: 2027, month: 6,  name: 'Luglio 2027' },
+            { year: 2027, month: 7,  name: 'Agosto 2027' },
+            { year: 2027, month: 8,  name: 'Settembre 2027' },
+            { year: 2027, month: 9,  name: 'Ottobre 2027' },
+            { year: 2027, month: 10, name: 'Novembre 2027' },
+            { year: 2027, month: 11, name: 'Dicembre 2027' }
+        ];
+
+        const SPECIAL_DEDICATIONS = {
+            '2026-12-25': {
+                emoji: '🎄',
+                title: 'Buon Natale, Amore Mio! 🎄',
+                text: 'Che questo Natale sia solo il primo di una lunga serie di festività magiche insieme. Sei il regalo più bello che potessi mai desiderare.'
+            },
+            '2027-01-01': {
+                emoji: '🥂',
+                title: 'Buon Anno Nuovo, Vita Mia! 🥂',
+                text: 'Buon primo gennaio amore mio! Inizia un nuovo anno e il mio unico desiderio è viverlo tutto accanto a te, mano nella mano, affrontando ogni sfida e festeggiando ogni tuo traguardo. Ti amo immensamente!'
+            },
+            '2027-01-06': {
+                emoji: '🎂',
+                title: 'Buon 17° Compleanno Amore Mio! 🎂',
+                text: 'Tanti auguri amore mio! Che questo nuovo anno di vita ti porti tutta la gioia, la spensieratezza e i sogni realizzati che meriti. Sono fortunato ad averti accanto e a vederti crescere e brillare ogni giorno di più. Buon compleanno! Ti amo tantissimo.'
+            },
+            '2027-02-14': {
+                emoji: '💘',
+                title: 'Buon San Valentino! 💘',
+                text: 'Buon San Valentino amore mio! Sei il mio pensiero più dolce ogni mattina e la mia felicità più grande ogni sera. Grazie per amarmi così come sei, oggi e per sempre.'
+            },
+            '2027-04-28': {
+                emoji: '❤️',
+                title: 'Buon 2° Anniversario! 💑❤️',
+                text: 'Buon secondo anniversario, amore mio! Due anni fa, il 28 aprile 2025, è iniziato tutto, ed è stata la cosa più bella che potesse capitarmi. Grazie per ogni sorriso, ogni bacio e per rendere ogni singolo giorno speciale. Ti amo infinito!'
+            },
+            '2027-12-25': {
+                emoji: '🎄',
+                title: 'Buon Natale 2027! 🎄❤️',
+                text: 'Un altro anno intero insieme si chiude nel giorno più magico dell’anno. Grazie per essere stata la mia luce in ognuno di questi 366 giorni. Ti amo!'
+            }
+        };
+
+        const DAILY_ENCOURAGEMENTS = [
+            'Ricorda sempre quanto vali: sei capace di realizzare qualsiasi cosa tu decida di affrontare oggi.',
+            'Anche nelle giornate più impegnative, il tuo sorriso resta la cosa più luminosa del mondo. Forza amore!',
+            'Fai un bel respiro, credi in te stessa e ricorda che io faccio sempre il tifo per te, in ogni momento.',
+            'Ogni piccolo passo che fai oggi ti avvicina ai tuoi sogni più grandi. Non mollare mai!',
+            'Sei forte, intelligente e speciale: non lasciare che nessuna preoccupazione spenga la tua luce.',
+            'Qualunque cosa accada oggi, sappi che hai al tuo fianco qualcuno che ti ama e ti sostiene senza limiti.',
+            'Sii fiera della persona meravigliosa che stai diventando giorno dopo giorno.',
+            'Affronta questa giornata con coraggio e dolcezza: hai tutte le qualità per renderla splendida.',
+            'Quando ti senti stanca, appoggiati pure a me: insieme superiamo qualsiasi ostacolo.',
+            'Il tuo impegno e la tua sensibilità rendono il mondo intorno a te un posto migliore.',
+            'Non dimenticare di dedicare oggi un momento solo a te stessa e alla tua felicità.',
+            'Ogni giorno con te è una benedizione. Spero che oggi la vita ti regali mille motivi per sorridere!',
+            'Sei molto più coraggiosa di quanto pensi e molto più amata di quanto immagini.',
+            'Prenditi il tuo tempo, fai del tuo meglio e sii gentile con te stessa: stai facendo un lavoro straordinario.',
+            'Il futuro ha in serbo cose meravigliose per te, e io non vedo l’ora di ammirarle accanto a te.'
+        ];
+
+        let currentMonthIdx = 0;
+
+        function formatDateKey(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatItalianDate(dateObj) {
+            return dateObj.toLocaleDateString('it-IT', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+
+        function getMessageForDate(dateObj) {
+            const key = formatDateKey(dateObj);
+            if (SPECIAL_DEDICATIONS[key]) {
+                return {
+                    isSpecial: true,
+                    title: SPECIAL_DEDICATIONS[key].title,
+                    text: SPECIAL_DEDICATIONS[key].text
+                };
+            }
+            const dayIndex = Math.floor((dateObj - CAL_START) / (1000 * 60 * 60 * 24));
+            const phrase = DAILY_ENCOURAGEMENTS[Math.abs(dayIndex) % DAILY_ENCOURAGEMENTS.length];
+            return {
+                isSpecial: false,
+                title: 'Il Pensiero di Oggi 💌',
+                text: phrase
+            };
+        }
+
+        function openDayModal(dateObj) {
+            const key = formatDateKey(dateObj);
+            if (!appState.readDays.includes(key)) {
+                appState.readDays.push(key);
+                saveState();
+                updateCompletionUI();
+                renderCalendar();
+            }
+
+            const msg = getMessageForDate(dateObj);
+            const dateText = formatItalianDate(dateObj);
+
+            if (msg.isSpecial) {
+                launchConfetti();
+            }
+
+            modalContent.innerHTML = `
+                <div class="text-center py-4 animate-fade-in">
+                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-full ${msg.isSpecial ? 'bg-rose-100 text-rose-600' : 'bg-rose-50 text-rose-500'} mb-3">
+                        <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-rose-400 capitalize">${dateText}</div>
+                    <h3 class="font-serif text-2xl font-bold text-slate-800 mt-1">${msg.title}</h3>
+                    <div class="my-5 p-5 rounded-2xl ${msg.isSpecial ? 'bg-rose-50 border border-rose-200' : 'bg-slate-50 border border-slate-100'} text-slate-700 text-sm sm:text-base leading-relaxed italic">
+                        "${msg.text}"
+                    </div>
+                    <button onclick="closeModal()" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition-colors cursor-pointer">
+                        Chiudi con un sorriso ❤️
+                    </button>
+                </div>
+            `;
+            gameModal.classList.remove('hidden');
+        }
+
+        function updateUnlockCountdown() {
+            const now = new Date();
+            const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            let targetUnlock = null;
+            const labelEl = document.getElementById('countdown-label');
+            const gridEl = document.getElementById('countdown-timer-grid');
+
+            if (!labelEl || !gridEl) return;
+
+            if (now < CAL_START) {
+                targetUnlock = CAL_START;
+                labelEl.textContent = 'Primo pensiero disponibile tra';
+            } else if (todayZero >= CAL_END) {
+                labelEl.textContent = 'Tutti i 366 pensieri sono stati sbloccati ❤️';
+                gridEl.classList.add('hidden');
+                return;
+            } else {
+                // Mezzanotte del giorno successivo
+                targetUnlock = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+                labelEl.textContent = 'Prossimo pensiero tra';
+            }
+
+            gridEl.classList.remove('hidden');
+            const diff = Math.max(0, targetUnlock - now);
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / 1000 / 60) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('cd-days').textContent = days;
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        function initCalendarPosition() {
+            const now = new Date();
+            const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            if (todayZero >= CAL_START && todayZero <= CAL_END) {
+                const foundIdx = MONTHS_CONFIG.findIndex(m => m.year === todayZero.getFullYear() && m.month === todayZero.getMonth());
+                if (foundIdx !== -1) currentMonthIdx = foundIdx;
+            }
+            updateUnlockCountdown();
+            setInterval(updateUnlockCountdown, 1000);
+        }
+
+        function renderCalendar() {
+            const config = MONTHS_CONFIG[currentMonthIdx];
+            document.getElementById('calendar-month-title').textContent = config.name;
+            document.getElementById('prev-month-btn').disabled = currentMonthIdx === 0;
+            document.getElementById('next-month-btn').disabled = currentMonthIdx === MONTHS_CONFIG.length - 1;
+
+            const grid = document.getElementById('calendar-days-grid');
+            grid.innerHTML = '';
+
+            const firstDayOfMonth = new Date(config.year, config.month, 1);
+            const daysInMonth = new Date(config.year, config.month + 1, 0).getDate();
+            // Lunedì = 0 ... Domenica = 6
+            const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
+
+            const now = new Date();
+            const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+            // Celle vuote iniziali
+            for (let i = 0; i < startOffset; i++) {
+                const emptyCell = document.createElement('div');
+                grid.appendChild(emptyCell);
+            }
+
+            // Celle dei giorni
+            for (let day = 1; day <= daysInMonth; day++) {
+                const cellDate = new Date(config.year, config.month, day);
+                const key = formatDateKey(cellDate);
+                const isInRange = cellDate >= CAL_START && cellDate <= CAL_END;
+                const isFuture = cellDate > todayZero;
+                const isToday = cellDate.getTime() === todayZero.getTime();
+                const isRead = appState.readDays.includes(key);
+                const specialItem = SPECIAL_DEDICATIONS[key];
+                const isSpecial = Boolean(specialItem);
+
+                const btn = document.createElement('button');
+                btn.className = 'aspect-square min-h-[38px] sm:min-h-[44px] rounded-xl sm:rounded-2xl flex flex-col items-center justify-center text-xs sm:text-sm font-semibold transition-all relative ';
+
+                if (!isInRange) {
+                    btn.className += 'bg-slate-50/40 text-slate-300 cursor-default';
+                    btn.textContent = day;
+                    btn.disabled = true;
+                } else if (isFuture) {
+                    // STATO: DA SBLOCCARE (Grigio/Neutro)
+                    btn.className += 'bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed';
+                    btn.innerHTML = `<span class="leading-none">${day}</span><span class="text-[9px] sm:text-[10px] leading-none mt-0.5">${isSpecial ? specialItem.emoji : '🔒'}</span>`;
+                    btn.title = 'Da sbloccare: torna in questo giorno!';
+                } else if (isRead) {
+                    // STATO: LETTO (Verde Smeraldo)
+                    btn.className += 'bg-emerald-100 border border-emerald-300 text-emerald-800 hover:bg-emerald-200 cursor-pointer';
+                    if (isToday) btn.className += ' ring-2 ring-emerald-400';
+                    btn.innerHTML = `<span class="leading-none">${day}</span><span class="text-[9px] sm:text-[10px] leading-none mt-0.5">${isSpecial ? specialItem.emoji : '✓'}</span>`;
+                    btn.addEventListener('click', () => openDayModal(cellDate));
+                } else {
+                    // STATO: DA LEGGERE (Rosso/Rosa acceso)
+                    btn.className += 'bg-rose-500 border border-rose-600 text-white hover:bg-rose-600 shadow-sm cursor-pointer';
+                    if (isToday) btn.className += ' ring-2 ring-rose-300 scale-105';
+                    btn.innerHTML = `<span class="leading-none">${day}</span>${isSpecial ? `<span class="text-[9px] sm:text-[10px] leading-none mt-0.5">${specialItem.emoji}</span>` : ''}`;
+                    btn.addEventListener('click', () => openDayModal(cellDate));
+                }
+
+                grid.appendChild(btn);
+            }
+        }
+
+        document.getElementById('prev-month-btn').addEventListener('click', () => {
+            if (currentMonthIdx > 0) {
+                currentMonthIdx--;
+                renderCalendar();
+            }
+        });
+
+        document.getElementById('next-month-btn').addEventListener('click', () => {
+            if (currentMonthIdx < MONTHS_CONFIG.length - 1) {
+                currentMonthIdx++;
+                renderCalendar();
+            }
+        });
+
+        /**
+         * 6. STORYBOOK FOTOGRAFICO (SUPPORTO ILLIMITATO CON COMPRESSIONE LEGGERA)
+         */
+        const storybookFileInput = document.getElementById('storybook-file-input');
+        const storybookCaptionInput = document.getElementById('storybook-caption-input');
+        const storybookGrid = document.getElementById('storybook-grid');
+        const storybookEmptyState = document.getElementById('storybook-empty-state');
+        const storybookStatusMsg = document.getElementById('storybook-status-msg');
+
+        function showStorybookStatus(message, isError = false) {
+            if (!storybookStatusMsg) return;
+            storybookStatusMsg.textContent = message;
+            storybookStatusMsg.className = `text-xs mt-2.5 ${isError ? 'text-rose-600 font-medium' : 'text-emerald-600 font-medium'}`;
+            storybookStatusMsg.classList.remove('hidden');
+            setTimeout(() => {
+                storybookStatusMsg.classList.add('hidden');
+            }, 3500);
+        }
+
+        // Comprime leggermente l'immagine su canvas per permettere di salvare moltissime foto senza appesantire la pagina
+        function compressImageFile(file, maxWidth = 1000, quality = 0.78) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let targetW = img.width;
+                        let targetH = img.height;
+                        if (targetW > maxWidth) {
+                            targetH = Math.round((targetH * maxWidth) / targetW);
+                            targetW = maxWidth;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = targetW;
+                        canvas.height = targetH;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, targetW, targetH);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = event.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        storybookFileInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+
+            const customCaption = storybookCaptionInput.value.trim();
+            const nowLabel = new Date().toLocaleDateString('it-IT', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+
+            let addedCount = 0;
+            let storageFull = false;
+
+            for (const file of files) {
+                try {
+                    const dataUrl = await compressImageFile(file);
+                    const photoItem = {
+                        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                        src: dataUrl,
+                        caption: customCaption || 'Un momento speciale insieme',
+                        dateLabel: nowLabel
+                    };
+
+                    // Aggiunge in memoria (illimitato nella sessione)
+                    appState.storybookPhotos.unshift(photoItem);
+                    const savedOk = saveState();
+                    if (!savedOk) {
+                        storageFull = true;
+                    }
+                    addedCount++;
+                } catch (err) {
+                    console.warn('Errore durante il caricamento di una foto:', err);
+                }
+            }
+
+            storybookFileInput.value = '';
+            if (addedCount > 0) {
+                storybookCaptionInput.value = '';
+                updateCompletionUI();
+                renderStorybook();
+                if (storageFull) {
+                    showStorybookStatus(`Aggiunte ${addedCount} foto (visibili ora; per salvare all'infinito tra sessioni potremo collegare un archivio cloud).`, false);
+                } else {
+                    showStorybookStatus(addedCount === 1 ? 'Foto aggiunta allo Storybook!' : `${addedCount} foto aggiunte allo Storybook!`, false);
+                }
+            }
+        });
+
+        function deleteStorybookPhoto(photoId) {
+            appState.storybookPhotos = appState.storybookPhotos.filter(p => p.id !== photoId);
+            saveState();
+            updateCompletionUI();
+            renderStorybook();
+        }
+
+        function openPhotoLightbox(photoId) {
+            const photo = appState.storybookPhotos.find(p => p.id === photoId);
+            if (!photo) return;
+
+            const safeCaption = photo.caption.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            modalContent.innerHTML = `
+                <div class="pt-2 text-center animate-fade-in">
+                    <div class="rounded-2xl overflow-hidden bg-rose-50 border border-rose-100 mb-4">
+                        <img src="${photo.src}" alt="${safeCaption}" class="w-full max-h-[60dvh] object-contain mx-auto" />
+                    </div>
+                    <p class="font-serif text-lg font-bold text-slate-800">${safeCaption}</p>
+                    <p class="text-xs text-slate-400 mt-1">${photo.dateLabel}</p>
+                </div>
+            `;
+            gameModal.classList.remove('hidden');
+        }
+
+        function renderStorybook() {
+            const photos = appState.storybookPhotos;
+            storybookGrid.innerHTML = '';
+
+            if (!photos.length) {
+                storybookEmptyState.classList.remove('hidden');
+                storybookGrid.classList.add('hidden');
+                return;
+            }
+
+            storybookEmptyState.classList.add('hidden');
+            storybookGrid.classList.remove('hidden');
+
+            photos.forEach((photo, idx) => {
+                const safeCaption = photo.caption.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const card = document.createElement('div');
+                card.className = 'bg-white border border-rose-100 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col';
+
+                card.innerHTML = `
+                    <button onclick="openPhotoLightbox('${photo.id}')" class="relative aspect-[4/3] w-full overflow-hidden bg-rose-50 cursor-pointer group focus:outline-none">
+                        <img src="${photo.src}" alt="${safeCaption}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.src='https://placehold.co/600x450/ffe4e6/be123c?text=Ricordo'" />
+                        <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/90 text-rose-600 shadow-sm">
+                            #${photos.length - idx}
+                        </span>
+                    </button>
+                    <div class="p-3.5 sm:p-4 flex items-start justify-between gap-2 flex-1">
+                        <div class="text-left min-w-0">
+                            <p class="text-sm font-semibold text-slate-800 truncate">${safeCaption}</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${photo.dateLabel}</p>
+                        </div>
+                        <button onclick="deleteStorybookPhoto('${photo.id}')" aria-label="Elimina foto" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+
+                storybookGrid.appendChild(card);
+            });
+        }
+
+        // Inizializzazione al caricamento
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            initCalendarPosition();
+        });
+    </script>
+</body>
+</html>
