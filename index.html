@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Per Te ❤️ - Sorpresa Interattiva</title>
-    <!-- Tailwind CSS -->
+    <title>Sorpresa Interattiva</title>
+    <!-- Caricamento Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Playfair Display -->
+    <!-- Font Google: Inter & Playfair Display per un tocco romantico ed elegante -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
@@ -18,20 +18,6 @@
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
                         serif: ['Playfair Display', 'serif'],
-                    },
-                    colors: {
-                        rose: {
-                            50: '#fff1f2',
-                            100: '#ffe4e6',
-                            200: '#fecdd3',
-                            300: '#fda4af',
-                            400: '#fb7185',
-                            500: '#f43f5e',
-                            600: '#e11d48',
-                            700: '#be123c',
-                            800: '#9f1239',
-                            900: '#881337',
-                        }
                     },
                     animation: {
                         'heartbeat': 'heartbeat 1.6s ease-in-out infinite',
@@ -116,22 +102,6 @@
 </head>
 <body class="bg-white text-slate-800 font-sans min-h-screen flex flex-col selection:bg-rose-200 selection:text-rose-900">
 
-    <section id="password-screen" class="fixed inset-0 z-[200] bg-gradient-to-b from-white via-rose-50 to-rose-100 flex items-center justify-center p-5">
-        <form id="password-form" class="w-full max-w-sm rounded-3xl border border-rose-100 bg-white p-7 text-center shadow-xl">
-            <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 text-rose-600" aria-hidden="true">
-                <svg class="h-7 w-7" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                </svg>
-            </div>
-            <h1 class="font-serif text-2xl font-bold text-slate-800">Una sorpresa per te</h1>
-            <p class="mt-2 text-sm text-slate-500">Inserisci la password per entrare</p>
-            <label for="site-password" class="sr-only">Password</label>
-            <input id="site-password" type="password" autocomplete="current-password" required class="mt-5 w-full rounded-2xl border border-rose-200 px-4 py-3 text-center text-base text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-300" placeholder="Password">
-            <button type="submit" class="mt-3 w-full rounded-2xl bg-rose-600 py-3 font-semibold text-white transition-colors hover:bg-rose-700">Entra ❤️</button>
-            <p id="password-error" class="mt-3 min-h-5 text-sm text-rose-600" role="status" aria-live="polite"></p>
-        </form>
-    </section>
-
     <!-- Canvas per coriandoli celebrativi -->
     <canvas id="confetti-canvas"></canvas>
 
@@ -152,6 +122,32 @@
                 Tocca il cuore
             </span>
         </button>
+    </section>
+
+    <!-- =====================================================================
+         1B. SCHERMATA PASSWORD DI ACCESSO (PROTETTA CON SHA-256)
+         ===================================================================== -->
+    <section id="password-screen" class="hidden fixed inset-0 z-40 bg-gradient-to-b from-white via-rose-50/50 to-rose-100/50 flex flex-col items-center justify-center px-4 transition-opacity duration-500">
+        <div class="w-full max-w-sm bg-white border border-rose-100 rounded-3xl p-6 sm:p-8 shadow-[0_12px_35px_-5px_rgba(225,29,72,0.12)] text-center animate-fade-in">
+            <div class="w-14 h-14 mx-auto rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                </svg>
+            </div>
+            <h2 class="font-serif text-2xl font-bold text-slate-800">Solo per Noi</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1.5 mb-5">
+                Inserisci la nostra data segreta per entrare
+            </p>
+            <form id="password-form" class="space-y-3">
+                <input id="password-input" type="password" inputmode="numeric" maxlength="12" placeholder="••••••" autocomplete="off" class="w-full text-center tracking-[0.35em] text-xl font-bold px-4 py-3 rounded-2xl border border-rose-200 bg-rose-50/40 text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:bg-white transition-all" />
+                <p id="password-error" class="hidden text-xs font-medium text-rose-600">
+                    Password errata, riprova amore! ❤️
+                </p>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-md transition-all cursor-pointer">
+                    Entra nel Nostro Spazio ❤️
+                </button>
+            </form>
+        </div>
     </section>
 
     <!-- =====================================================================
@@ -228,117 +224,117 @@
                             <circle cx="70" cy="41" r="5" fill="#FDE68A"/>
 
                             <!-- Stelline decorative -->
-                    <path d="M24 34L26 39L31 41L26 43L24 48L22 43L17 41L22 39L24 34Z" fill="#FB7185"/>
-                    <path d="M116 32L117.5 36L121.5 37.5L117.5 39L116 43L114.5 39L110.5 37.5L114.5 36L116 32Z" fill="#FBBF24"/>
-                    <circle cx="70" cy="18" r="2.5" fill="#FDA4AF"/>
-                </svg>
+                            <path d="M24 34L26 39L31 41L26 43L24 48L22 43L17 41L22 39L24 34Z" fill="#FB7185"/>
+                            <path d="M116 32L117.5 36L121.5 37.5L117.5 39L116 43L114.5 39L110.5 37.5L114.5 36L116 32Z" fill="#FBBF24"/>
+                            <circle cx="70" cy="18" r="2.5" fill="#FDA4AF"/>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <h2 class="font-semibold text-base sm:text-lg text-slate-800 group-hover:text-rose-600 transition-colors">
+                            Un primo regalo
+                        </h2>
+                        <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                            Risolvi i giochi per sbloccarli
+                        </p>
+                    </div>
+                </button>
+
+                <!-- SECONDO RIQUADRO: CALENDARIO NATALE 2026 - NATALE 2027 -->
+                <button id="card-calendar" class="soft-card group relative bg-white border border-rose-100 hover:border-rose-300 rounded-3xl p-5 sm:p-7 aspect-square flex flex-col items-center justify-between text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400">
+                    <div class="self-end px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-100">
+                        366 giorni
+                    </div>
+
+                    <!-- Illustrazione SVG carina del Calendario dell'Amore con Cuore e Anelli -->
+                    <div class="my-auto transform group-hover:scale-105 transition-transform duration-300">
+                        <svg class="w-24 h-24 sm:w-32 sm:h-32" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Ombra morbida sotto il calendario -->
+                            <ellipse cx="70" cy="122" rx="44" ry="6.5" fill="#FFE4E6"/>
+
+                            <!-- Corpo principale del calendario (pagina posteriore effetto spessore) -->
+                            <rect x="26" y="34" width="88" height="82" rx="18" fill="#FECDD3"/>
+                            <!-- Corpo principale anteriore bianco -->
+                            <rect x="26" y="30" width="88" height="82" rx="18" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="2.5"/>
+
+                            <!-- Testata superiore rossa/rosa del calendario -->
+                            <path d="M27.25 48C27.25 38.7492 34.7492 31.25 44 31.25H96C105.251 31.25 112.75 38.7492 112.75 48V56H27.25V48Z" fill="#E11D48"/>
+                            <!-- Riflesso sulla testata -->
+                            <path d="M36 37H104" stroke="#FB7185" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+
+                            <!-- Anelli superiori rilegatura -->
+                            <rect x="46" y="21" width="8" height="17" rx="4" fill="#FBBF24" stroke="#B45309" stroke-width="1.5"/>
+                            <rect x="86" y="21" width="8" height="17" rx="4" fill="#FBBF24" stroke="#B45309" stroke-width="1.5"/>
+
+                            <!-- Grande Cuore dolce al centro della pagina -->
+                            <path d="M70 98.5C70 98.5 47 83.2 47 69.8C47 62.6 52.6 57.5 59.3 57.5C63.6 57.5 67.6 59.7 70 63.1C72.4 59.7 76.4 57.5 80.7 57.5C87.4 57.5 93 62.6 93 69.8C93 83.2 70 98.5 70 98.5Z" fill="#F43F5E"/>
+                            <!-- Riflesso lucido sul cuore -->
+                            <path d="M55 66.5C56.8 64.2 59.6 63.5 62.2 64.4" stroke="#FFE4E6" stroke-width="2.5" stroke-linecap="round"/>
+
+                            <!-- Stelline decorative intorno -->
+                            <path d="M18 46L19.8 50.2L24 52L19.8 53.8L18 58L16.2 53.8L12 52L16.2 50.2L18 46Z" fill="#FBBF24"/>
+                            <path d="M122 68L123.5 71.5L127 73L123.5 74.5L122 78L120.5 74.5L117 73L120.5 71.5L122 68Z" fill="#FB7185"/>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <h2 class="font-semibold text-base sm:text-lg text-slate-800 group-hover:text-rose-600 transition-colors">
+                            Calendario
+                        </h2>
+                        <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                            Natale 2026 - Natale 2027
+                        </p>
+                    </div>
+                </button>
+
+                <!-- TERZO RIQUADRO: STORYBOOK FOTOGRAFICO -->
+                <button id="card-storybook" class="soft-card group relative bg-white border border-rose-100 hover:border-rose-300 rounded-3xl p-5 sm:p-7 aspect-square flex flex-col items-center justify-between text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300">
+                    <div id="storybook-count-badge" class="self-end px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-100">
+                        0 foto
+                    </div>
+
+                    <!-- Illustrazione SVG dello Storybook con Fotografie e Cuore -->
+                    <div class="my-auto transform group-hover:scale-105 transition-transform duration-300">
+                        <svg class="w-24 h-24 sm:w-32 sm:h-32" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <ellipse cx="70" cy="122" rx="46" ry="6.5" fill="#FFE4E6"/>
+                            <!-- Copertina / Libro aperto -->
+                            <path d="M24 38C24 34.6863 26.6863 32 30 32H66C68.2091 32 70 33.7909 70 36V110C70 107.791 68.2091 106 66 106H30C26.6863 106 24 103.314 24 100V38Z" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="2.5"/>
+                            <path d="M116 38C116 34.6863 113.314 32 110 32H74C71.7909 32 70 33.7909 70 36V110C70 107.791 71.7909 106 74 106H110C113.314 106 116 103.314 116 100V38Z" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="2.5"/>
+                            <!-- Dorso centrale -->
+                            <line x1="70" y1="32" x2="70" y2="110" stroke="#E11D48" stroke-width="2.5"/>
+                            <!-- Mini Polaroid a sinistra -->
+                            <rect x="33" y="44" width="28" height="32" rx="3" transform="rotate(-6 33 44)" fill="#FFFFFF" stroke="#FECDD3" stroke-width="1.5"/>
+                            <rect x="36" y="47" width="22" height="18" rx="2" transform="rotate(-6 36 47)" fill="#FDA4AF"/>
+                            <!-- Cuore sulla pagina destra -->
+                            <path d="M93 74C93 74 79 64.5 79 56.2C79 51.8 82.4 48.6 86.6 48.6C89.2 48.6 91.6 50 93 52.1C94.4 50 96.8 48.6 99.4 48.6C103.6 48.6 107 51.8 107 56.2C107 64.5 93 74 93 74Z" fill="#E11D48"/>
+                            <!-- Righe di testo sulla pagina destra -->
+                            <line x1="79" y1="84" x2="106" y2="84" stroke="#FDA4AF" stroke-width="2.5" stroke-linecap="round"/>
+                            <line x1="79" y1="92" x2="99" y2="92" stroke="#FECDD3" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <h2 class="font-semibold text-base sm:text-lg text-slate-800 group-hover:text-rose-600 transition-colors">
+                            Storybook
+                        </h2>
+                        <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                            I nostri ricordi più belli
+                        </p>
+                    </div>
+                </button>
+
             </div>
 
-            <div>
-                <h2 class="font-semibold text-base sm:text-lg text-slate-800 group-hover:text-rose-600 transition-colors">
-                    Un primo regalo
-                </h2>
-                <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
-                    Risolvi i giochi per sbloccarli
-                </p>
-            </div>
-        </button>
+            <!-- =============================================================
+                 TIMER IN TEMPO REALE DAL 28 APRILE 2025 (SOTTO I 3 QUADRATI)
+                 ============================================================= -->
+            <div class="w-full max-w-2xl mt-7 sm:mt-12 bg-white/80 backdrop-blur-md border border-rose-100 rounded-3xl p-4 sm:p-7 shadow-[0_8px_30px_rgb(225,29,72,0.06)] text-center">
+                <div class="flex items-center justify-center gap-2 text-rose-500 text-[11px] sm:text-sm font-semibold uppercase tracking-widest mb-3 sm:mb-4">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                    <span>Quando tutto è iniziato</span>
+                </div>
 
-        <!-- SECONDO RIQUADRO: CALENDARIO NATALE 2026 - NATALE 2027 -->
-        <button id="card-calendar" class="soft-card group relative bg-white border border-rose-100 hover:border-rose-300 rounded-3xl p-5 sm:p-7 aspect-square flex flex-col items-center justify-between text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400">
-            <div class="self-end px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-100">
-                366 giorni
-            </div>
-
-            <!-- Illustrazione SVG carina del Calendario dell'Amore con Cuore e Anelli -->
-            <div class="my-auto transform group-hover:scale-105 transition-transform duration-300">
-                <svg class="w-24 h-24 sm:w-32 sm:h-32" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Ombra morbida sotto il calendario -->
-                    <ellipse cx="70" cy="122" rx="44" ry="6.5" fill="#FFE4E6"/>
-
-                    <!-- Corpo principale del calendario (pagina posteriore effetto spessore) -->
-                    <rect x="26" y="34" width="88" height="82" rx="18" fill="#FECDD3"/>
-                    <!-- Corpo principale anteriore bianco -->
-                    <rect x="26" y="30" width="88" height="82" rx="18" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="2.5"/>
-
-                    <!-- Testata superiore rossa/rosa del calendario -->
-                    <path d="M27.25 48C27.25 38.7492 34.7492 31.25 44 31.25H96C105.251 31.25 112.75 38.7492 112.75 48V56H27.25V48Z" fill="#E11D48"/>
-                    <!-- Riflesso sulla testata -->
-                    <path d="M36 37H104" stroke="#FB7185" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
-
-                    <!-- Anelli superiori rilegatura -->
-                    <rect x="46" y="21" width="8" height="17" rx="4" fill="#FBBF24" stroke="#B45309" stroke-width="1.5"/>
-                    <rect x="86" y="21" width="8" height="17" rx="4" fill="#FBBF24" stroke="#B45309" stroke-width="1.5"/>
-
-                    <!-- Grande Cuore dolce al centro della pagina -->
-                    <path d="M70 98.5C70 98.5 47 83.2 47 69.8C47 62.6 52.6 57.5 59.3 57.5C63.6 57.5 67.6 59.7 70 63.1C72.4 59.7 76.4 57.5 80.7 57.5C87.4 57.5 93 62.6 93 69.8C93 83.2 70 98.5 70 98.5Z" fill="#F43F5E"/>
-                    <!-- Riflesso lucido sul cuore -->
-                    <path d="M55 66.5C56.8 64.2 59.6 63.5 62.2 64.4" stroke="#FFE4E6" stroke-width="2.5" stroke-linecap="round"/>
-
-                    <!-- Stelline decorative intorno -->
-                    <path d="M18 46L19.8 50.2L24 52L19.8 53.8L18 58L16.2 53.8L12 52L16.2 50.2L18 46Z" fill="#FBBF24"/>
-                    <path d="M122 68L123.5 71.5L127 73L123.5 74.5L122 78L120.5 74.5L117 73L120.5 71.5L122 68Z" fill="#FB7185"/>
-                </svg>
-            </div>
-
-            <div>
-                <h2 class="font-semibold text-base sm:text-lg text-slate-800 group-hover:text-rose-600 transition-colors">
-                    Calendario
-                </h2>
-                <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
-                    Natale 2026 - Natale 2027
-                </p>
-            </div>
-        </button>
-
-        <!-- TERZO RIQUADRO: STORYBOOK FOTOGRAFICO -->
-        <button id="card-storybook" class="soft-card group relative bg-white border border-rose-100 hover:border-rose-300 rounded-3xl p-5 sm:p-7 aspect-square flex flex-col items-center justify-between text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300">
-            <div id="storybook-count-badge" class="self-end px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-100">
-                0 foto
-            </div>
-
-            <!-- Illustrazione SVG dello Storybook con Fotografie e Cuore -->
-            <div class="my-auto transform group-hover:scale-105 transition-transform duration-300">
-                <svg class="w-24 h-24 sm:w-32 sm:h-32" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <ellipse cx="70" cy="122" rx="46" ry="6.5" fill="#FFE4E6"/>
-                    <!-- Copertina / Libro aperto -->
-                    <path d="M24 38C24 34.6863 26.6863 32 30 32H66C68.2091 32 70 33.7909 70 36V110C70 107.791 68.2091 106 66 106H30C26.6863 106 24 103.314 24 100V38Z" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="2.5"/>
-                    <path d="M116 38C116 34.6863 113.314 32 110 32H74C71.7909 32 70 33.7909 70 36V110C70 107.791 71.7909 106 74 106H110C113.314 106 116 103.314 116 100V38Z" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="2.5"/>
-                    <!-- Dorso centrale -->
-                    <line x1="70" y1="32" x2="70" y2="110" stroke="#E11D48" stroke-width="2.5"/>
-                    <!-- Mini Polaroid a sinistra -->
-                    <rect x="33" y="44" width="28" height="32" rx="3" transform="rotate(-6 33 44)" fill="#FFFFFF" stroke="#FECDD3" stroke-width="1.5"/>
-                    <rect x="36" y="47" width="22" height="18" rx="2" transform="rotate(-6 36 47)" fill="#FDA4AF"/>
-                    <!-- Cuore sulla pagina destra -->
-                    <path d="M93 74C93 74 79 64.5 79 56.2C79 51.8 82.4 48.6 86.6 48.6C89.2 48.6 91.6 50 93 52.1C94.4 50 96.8 48.6 99.4 48.6C103.6 48.6 107 51.8 107 56.2C107 64.5 93 74 93 74Z" fill="#E11D48"/>
-                    <!-- Righe di testo sulla pagina destra -->
-                    <line x1="79" y1="84" x2="106" y2="84" stroke="#FDA4AF" stroke-width="2.5" stroke-linecap="round"/>
-                    <line x1="79" y1="92" x2="99" y2="92" stroke="#FECDD3" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
-            </div>
-
-            <div>
-                <h2 class="font-semibold text-base sm:text-lg text-slate-800 group-hover:text-rose-600 transition-colors">
-                    Storybook
-                </h2>
-                <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
-                    I nostri ricordi più belli
-                </p>
-            </div>
-        </button>
-
-    </div>
-
-    <!-- =============================================================
-         TIMER IN TEMPO REALE DAL 28 APRILE 2025 (SOTTO I 3 QUADRATI)
-         ============================================================= -->
-    <div class="w-full max-w-2xl mt-7 sm:mt-12 bg-white/80 backdrop-blur-md border border-rose-100 rounded-3xl p-4 sm:p-7 shadow-[0_8px_30px_rgb(225,29,72,0.06)] text-center">
-        <div class="flex items-center justify-center gap-2 text-rose-500 text-[11px] sm:text-sm font-semibold uppercase tracking-widest mb-3 sm:mb-4">
-            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
-            <span>Quando tutto è iniziato</span>
-        </div>
-
-        <div class="grid grid-cols-4 gap-1.5 sm:gap-4">
+                <div class="grid grid-cols-4 gap-1.5 sm:gap-4">
                     <!-- Giorni -->
                     <div class="bg-rose-50/70 rounded-2xl py-2.5 sm:py-3 px-1 sm:px-2 border border-rose-100/60">
                         <div id="timer-days" class="text-xl sm:text-4xl font-bold text-slate-800 tabular-nums">0</div>
@@ -637,28 +633,6 @@
          SCRIPT JAVASCRIPT COMPLETO
          ===================================================================== -->
     <script>
-        const PASSWORD_HASH = '05d594e9f727891da80315f5b891d2d4c2131e2a777ced3102ce47a707474cfb';
-        const passwordForm = document.getElementById('password-form');
-        const passwordInput = document.getElementById('site-password');
-        const passwordError = document.getElementById('password-error');
-
-        passwordForm.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            passwordError.textContent = '';
-
-            const passwordBytes = new TextEncoder().encode(passwordInput.value);
-            const digest = await crypto.subtle.digest('SHA-256', passwordBytes);
-            const passwordHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-
-            if (passwordHash === PASSWORD_HASH) {
-                document.getElementById('password-screen').classList.add('hidden');
-                passwordInput.value = '';
-            } else {
-                passwordError.textContent = 'Password non corretta. Riprova.';
-                passwordInput.select();
-            }
-        });
-
         /**
          * STATO DELL'APPLICAZIONE (Persistente tramite localStorage)
          */
@@ -736,22 +710,67 @@
         }
 
         /**
-         * 1. GESTIONE SPLASH SCREEN & NAVIGAZIONE
+         * 1. GESTIONE SPLASH SCREEN, PASSWORD & NAVIGAZIONE
          */
         const splashScreen = document.getElementById('splash-screen');
         const startHeartBtn = document.getElementById('start-heart-btn');
+        const passwordScreen = document.getElementById('password-screen');
+        const passwordForm = document.getElementById('password-form');
+        const passwordInput = document.getElementById('password-input');
+        const passwordError = document.getElementById('password-error');
         const appContainer = document.getElementById('app-container');
         const dashboardView = document.getElementById('dashboard-view');
         const giftsView = document.getElementById('gifts-view');
         const calendarView = document.getElementById('calendar-view');
         const storybookView = document.getElementById('storybook-view');
 
+        // Hash SHA-256 della password (così non è scritta in chiaro nel codice su GitHub)
+        const PASSWORD_HASH = 'c34e6f9875447f357a9940d590b8a85b74a23ef2372eddfbc0188743d2df6226';
+        const SESSION_AUTH_KEY = 'nostro_spazio_unlocked';
+
+        async function sha256Hex(str) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(str);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuffer))
+                .map(b => b.toString(16).padStart(2, '0'))
+                .join('');
+        }
+
+        function enterMainApp() {
+            passwordScreen.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                passwordScreen.classList.add('hidden');
+                appContainer.classList.remove('hidden');
+            }, 400);
+        }
+
         startHeartBtn.addEventListener('click', () => {
             splashScreen.classList.add('opacity-0', 'pointer-events-none');
             setTimeout(() => {
                 splashScreen.classList.add('hidden');
-                appContainer.classList.remove('hidden');
+                if (sessionStorage.getItem(SESSION_AUTH_KEY) === 'true') {
+                    appContainer.classList.remove('hidden');
+                } else {
+                    passwordScreen.classList.remove('hidden');
+                    setTimeout(() => passwordInput.focus(), 100);
+                }
             }, 600);
+        });
+
+        passwordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const entered = passwordInput.value.trim();
+            const hash = await sha256Hex(entered);
+            if (hash === PASSWORD_HASH) {
+                passwordError.classList.add('hidden');
+                sessionStorage.setItem(SESSION_AUTH_KEY, 'true');
+                enterMainApp();
+            } else {
+                passwordError.classList.remove('hidden');
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
         });
 
         // Click sul Primo Riquadro (Un primo regalo)
@@ -859,6 +878,7 @@
         function showSecretVictory(gameNumber) {
             appState[`game${gameNumber}Solved`] = true;
             saveState();
+            updateCompletionUI();
             launchConfetti();
 
             modalContent.innerHTML = `
@@ -899,7 +919,6 @@
            GIOCO 1: MEMORY AVANZATO (6 COPPIE = 12 CARTE)
            =================================================================== */
         function initMemoryGame() {
-            // 6 coppie distinte (12 carte totali) con icone SVG curate
             const symbols = [
                 { id: 'heart', color: 'text-rose-600', svg: `<path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>` },
                 { id: 'music', color: 'text-indigo-600', svg: `<path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>` },
@@ -909,7 +928,6 @@
                 { id: 'infinity', color: 'text-emerald-600', svg: `<path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none" d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/>` }
             ];
 
-            // Duplica e mescola le 12 carte
             let cards = [...symbols, ...symbols]
                 .map((item, idx) => ({ ...item, uid: idx }))
                 .sort(() => Math.random() - 0.5);
@@ -958,7 +976,6 @@
                     const idx = parseInt(btn.dataset.index);
                     const inner = btn.querySelector('.mem-inner');
 
-                    // Ignora se già girata o già trovata
                     if (inner.classList.contains('rotate-y-180')) return;
 
                     inner.classList.add('rotate-y-180');
@@ -993,12 +1010,9 @@
         }
 
         /* ===================================================================
-           GIOCO 2: PUZZLE / MOSAICO DEL CUORE SFACCETTATO (3x3 ROTAZIONE + SCAMBIO)
-           Un cuore artistico vettoriale ad alta definizione diviso in 9 tessere:
-           L'utente clicca due tessere per scambiarle di posto e ricomporre il cuore!
+           GIOCO 2: PUZZLE / MOSAICO DEL CUORE SFACCETTATO (3x3)
            =================================================================== */
         function initHeartPuzzleGame() {
-            // Array posizioni 0..8 mescolato (garantito non risolto all'avvio)
             let board = [0, 1, 2, 3, 4, 5, 6, 7, 8];
             do {
                 board.sort(() => Math.random() - 0.5);
@@ -1007,7 +1021,6 @@
             let selectedSlot = null;
             let swaps = 0;
 
-            // Illustrazione SVG di un cuore gioiello sfaccettato e ornato (300x300 viewBox)
             const heartArtworkSVG = `
                 <svg viewBox="0 0 300 300" class="w-full h-full block">
                     <defs>
@@ -1030,27 +1043,20 @@
                         </linearGradient>
                     </defs>
                     
-                    <!-- Sfondo decorato -->
                     <rect width="300" height="300" fill="url(#bgGlow)"/>
                     <circle cx="150" cy="150" r="125" fill="none" stroke="#FDA4AF" stroke-width="1.5" stroke-dasharray="6 6"/>
                     <circle cx="150" cy="150" r="108" fill="none" stroke="url(#goldRim)" stroke-width="2"/>
 
-                    <!-- Bordo esterno Oro del Cuore -->
                     <path d="M150 248 C150 248 42 178 42 104 C42 66 72 42 106 42 C127 42 142 53 150 68 C158 53 173 42 194 42 C228 42 258 66 258 104 C258 178 150 248 150 248 Z" fill="url(#goldRim)"/>
 
-                    <!-- Metà Sinistra Sfaccettata -->
                     <path d="M150 238 C150 238 50 172 50 104 C50 71 76 50 106 50 C125 50 140 60 150 76 L150 238 Z" fill="url(#heartLeft)"/>
-                    <!-- Sfaccettature interne Sinistra -->
                     <polygon points="150,76 106,50 96,115 150,135" fill="#FDA4AF" opacity="0.45"/>
                     <polygon points="50,104 96,115 88,168 150,238" fill="#BE123C" opacity="0.25"/>
 
-                    <!-- Metà Destra Sfaccettata -->
                     <path d="M150 238 C150 238 250 172 250 104 C250 71 224 50 194 50 C175 50 160 60 150 76 L150 238 Z" fill="url(#heartRight)"/>
-                    <!-- Sfaccettature interne Destra -->
                     <polygon points="150,76 194,50 204,115 150,135" fill="#FB7185" opacity="0.35"/>
                     <polygon points="250,104 204,115 212,168 150,238" fill="#881337" opacity="0.4"/>
 
-                    <!-- Dettagli luminosi & stelline -->
                     <path d="M84 74 Q94 64 108 68" stroke="#FFF1F2" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.8"/>
                     <circle cx="150" cy="135" r="6" fill="#FDE68A"/>
                     <path d="M40 45 L43 52 L50 55 L43 58 L40 65 L37 58 L30 55 L37 52 Z" fill="#F59E0B"/>
@@ -1100,7 +1106,6 @@
                             selectedSlot = null;
                             renderPuzzle();
                         } else {
-                            // Scambia le due tessere
                             const temp = board[selectedSlot];
                             board[selectedSlot] = board[clickedSlot];
                             board[clickedSlot] = temp;
@@ -1108,7 +1113,6 @@
                             swaps++;
                             renderPuzzle();
 
-                            // Controlla vittoria
                             if (board.every((val, idx) => val === idx)) {
                                 setTimeout(() => showSecretVictory(2), 450);
                             }
@@ -1122,10 +1126,9 @@
 
         /* ===================================================================
            GIOCO 3: SCRIGNO SEGRETO A COMBINAZIONE (4 CIFRE + 4 INDIZI LOGICI)
-           La combinazione è legata alla data speciale 28/04 -> 2 - 8 - 0 - 4
            =================================================================== */
         function initCipherLockGame() {
-            const targetCode = [2, 8, 0, 4]; // 28 Aprile!
+            const targetCode = [2, 8, 0, 4];
             let currentDigits = [0, 0, 0, 0];
 
             modalContent.innerHTML = `
@@ -1244,8 +1247,8 @@
         /**
          * 5. CALENDARIO NATALE 2026 - NATALE 2027 CON DEDICHE SPECIALI E FRASI QUOTIDIANE
          */
-        const CAL_START = new Date(2026, 11, 25); // 25 Dicembre 2026
-        const CAL_END = new Date(2027, 11, 25);   // 25 Dicembre 2027
+        const CAL_START = new Date(2026, 11, 25);
+        const CAL_END = new Date(2027, 11, 25);
 
         const MONTHS_CONFIG = [
             { year: 2026, month: 11, name: 'Dicembre 2026' },
@@ -1403,7 +1406,6 @@
                 gridEl.classList.add('hidden');
                 return;
             } else {
-                // Mezzanotte del giorno successivo
                 targetUnlock = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
                 labelEl.textContent = 'Prossimo pensiero tra';
             }
@@ -1444,19 +1446,16 @@
 
             const firstDayOfMonth = new Date(config.year, config.month, 1);
             const daysInMonth = new Date(config.year, config.month + 1, 0).getDate();
-            // Lunedì = 0 ... Domenica = 6
             const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
 
             const now = new Date();
             const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-            // Celle vuote iniziali
             for (let i = 0; i < startOffset; i++) {
                 const emptyCell = document.createElement('div');
                 grid.appendChild(emptyCell);
             }
 
-            // Celle dei giorni
             for (let day = 1; day <= daysInMonth; day++) {
                 const cellDate = new Date(config.year, config.month, day);
                 const key = formatDateKey(cellDate);
@@ -1475,18 +1474,15 @@
                     btn.textContent = day;
                     btn.disabled = true;
                 } else if (isFuture) {
-                    // STATO: DA SBLOCCARE (Grigio/Neutro)
                     btn.className += 'bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed';
                     btn.innerHTML = `<span class="leading-none">${day}</span><span class="text-[9px] sm:text-[10px] leading-none mt-0.5">${isSpecial ? specialItem.emoji : '🔒'}</span>`;
                     btn.title = 'Da sbloccare: torna in questo giorno!';
                 } else if (isRead) {
-                    // STATO: LETTO (Verde Smeraldo)
                     btn.className += 'bg-emerald-100 border border-emerald-300 text-emerald-800 hover:bg-emerald-200 cursor-pointer';
                     if (isToday) btn.className += ' ring-2 ring-emerald-400';
                     btn.innerHTML = `<span class="leading-none">${day}</span><span class="text-[9px] sm:text-[10px] leading-none mt-0.5">${isSpecial ? specialItem.emoji : '✓'}</span>`;
                     btn.addEventListener('click', () => openDayModal(cellDate));
                 } else {
-                    // STATO: DA LEGGERE (Rosso/Rosa acceso)
                     btn.className += 'bg-rose-500 border border-rose-600 text-white hover:bg-rose-600 shadow-sm cursor-pointer';
                     if (isToday) btn.className += ' ring-2 ring-rose-300 scale-105';
                     btn.innerHTML = `<span class="leading-none">${day}</span>${isSpecial ? `<span class="text-[9px] sm:text-[10px] leading-none mt-0.5">${specialItem.emoji}</span>` : ''}`;
@@ -1530,7 +1526,6 @@
             }, 3500);
         }
 
-        // Comprime leggermente l'immagine su canvas per permettere di salvare moltissime foto senza appesantire la pagina
         function compressImageFile(file, maxWidth = 1000, quality = 0.78) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -1582,7 +1577,6 @@
                         dateLabel: nowLabel
                     };
 
-                    // Aggiunge in memoria (illimitato nella sessione)
                     appState.storybookPhotos.unshift(photoItem);
                     const savedOk = saveState();
                     if (!savedOk) {
